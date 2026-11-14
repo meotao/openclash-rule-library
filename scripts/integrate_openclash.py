@@ -11,6 +11,7 @@ KEEP_PROVIDERS = {
     "Steam", "Nintendo", "ProxyGFWlist", "ChinaDomain", "ChinaCompanyIp", "Download",
 }
 GENERATED_PROVIDERS = {
+    "WebRTCGuard": ("webrtc-guard.yaml", "yaml"),
     "AppleFlowSiri": ("AppleFlow-Siri-Direct.yaml", "yaml"),
     "AppleFlowAI": ("AppleFlow-AI-Proxy.yaml", "yaml"),
     "AdsReject": ("Ads-Reject.yaml", "yaml"),
@@ -80,6 +81,7 @@ def rule_block() -> str:
     rules = [
         "RULE-SET,LocalAreaNetwork,🎯 全球直连",
         "RULE-SET,UnBan,🎯 全球直连",
+        "RULE-SET,WebRTCGuard,REJECT",
         "RULE-SET,AppleFlowSiri,🍎 AppleFlow Siri",
         "RULE-SET,AppleFlowAI,🍎 AppleFlow AI",
         "RULE-SET,AdsReject,🛑 广告拦截",
@@ -122,7 +124,11 @@ def existing_provider_blocks(block: str) -> dict[str, str]:
 def provider_block(name: str, filename: str, fmt: str, provider_root: str, provider_mode: str, provider_base_url: str) -> str:
     root = provider_root.rstrip("/")
     if provider_mode == "http":
-        base = provider_base_url.rstrip("/")
+        base = (
+            "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo"
+            if name == "WebRTCGuard"
+            else provider_base_url.rstrip("/")
+        )
         return f"  {name}:\n    type: http\n    behavior: classical\n    format: {fmt}\n    path: {root}/{filename}\n    url: {base}/{filename}\n    interval: 86400\n    proxy: ♻️ 自动选择\n"
     return f"  {name}:\n    type: file\n    behavior: classical\n    format: {fmt}\n    path: {root}/{filename}\n"
 

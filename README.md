@@ -6,6 +6,7 @@
 
 - AppleFlow Siri：独立输出和独立工作流，策略为 `DIRECT/REJECT`。
 - AppleFlow AI：独立输出和独立策略组，只使用代理节点。
+- WebRTC 防护：独立 classical Provider，拦截常见 STUN/TURN 端口和 `stun` 域名，动作固定为 `REJECT`，位于内网必要规则之后、业务规则之前。
 - 普通 AI：AI 与 OpenAi 合并到 `💬 Ai平台`。
 - 国外媒体：Telegram、国外媒体、Netflix、YouTube、Bahamut 合并。
 - 国内媒体：Bilibili、ChinaMedia、NetEaseMusic 合并。

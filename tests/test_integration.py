@@ -16,6 +16,8 @@ class IntegrationTests(unittest.TestCase):
     def test_rule_order(self):
         rules = rule_block().splitlines()
         index = {line: i for i, line in enumerate(rules)}
+        self.assertIn('- RULE-SET,WebRTCGuard,REJECT', index)
+        self.assertLess(index['- RULE-SET,UnBan,🎯 全球直连'], index['- RULE-SET,WebRTCGuard,REJECT'])
         self.assertLess(index['- RULE-SET,AppleFlowSiri,🍎 AppleFlow Siri'], index['- RULE-SET,Apple,🍎 苹果服务'])
         self.assertLess(index['- RULE-SET,AppleFlowAI,🍎 AppleFlow AI'], index['- RULE-SET,Apple,🍎 苹果服务'])
         self.assertLess(index['- RULE-SET,AdsReject,🛑 广告拦截'], index['- RULE-SET,ChinaDomain,🎯 全球直连'])
