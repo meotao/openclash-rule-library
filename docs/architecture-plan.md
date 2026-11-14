@@ -222,7 +222,18 @@ chatgpt.com                               → 💬 Ai平台
 未匹配域名                                 → 🐟 漏网之鱼
 ```
 
-## 8. 实施顺序
+## 8. 独立工作流与输出
+
+AppleFlow、广告和隐私使用独立的定时工作流和独立输出，不把 DNS/Fake-IP 排除项、广告规则和大陆绕过例外合并成同一个运行时列表。
+
+- `update-appleflow.yml`：抓取 AppleFlow，生成 `AppleFlow-Siri-Direct.yaml`、`AppleFlow-AI-Proxy.yaml` 和 `fake-ip-filter.yaml`。
+- `update-ads.yml`：抓取 AWAvenue 和 EasyList，生成 `Ads-Reject.yaml`；只从 AWAvenue 生成 `awavenue-cn-bypass.txt`。
+- `update-privacy.yml`：抓取 EasyPrivacy，排除广告集合后生成 `Privacy-Trackers.yaml`。
+- `validate.yml`：对所有输出运行格式检查、优先级命中测试和数量变化检查。
+
+工作流可以共用解析库，但每个类别独立提交、独立发布和独立回退。任一上游失败时保留该类别上一次成功的输出。
+
+## 9. 实施顺序
 
 1. 建立来源清单和统一规则格式。
 2. 实现 AppleFlow 两个输出集和 Fake-IP 排除项。
