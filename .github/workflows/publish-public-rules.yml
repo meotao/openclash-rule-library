@@ -1,0 +1,36 @@
+name: Publish generated rules to public distribution repo
+on:
+  schedule:
+    - cron: '47 4 * * *'
+      timezone: Asia/Shanghai
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/build_rules.py --category all
+      - uses: actions/checkout@v4
+        with:
+          repository: meotao/watchyourlan-ipk-seed-ac2
+          path: public-rules
+          token: ${{ secrets.PUBLIC_RULE_REPO_TOKEN }}
+      - run: |
+          cp generated/AppleFlow-Siri-Direct.yaml public-rules/package/config/
+          cp generated/AppleFlow-AI-Proxy.yaml public-rules/package/config/
+          cp generated/Ads-Reject.yaml public-rules/package/config/
+          cp generated/Privacy-Trackers.yaml public-rules/package/config/
+          cp generated/AI-All.yaml public-rules/package/config/
+          cp generated/Foreign-Media.yaml public-rules/package/config/
+          cp generated/Domestic-Media.yaml public-rules/package/config/
+          cd public-rules
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add package/config
+          git diff --cached --quiet || git commit -m 'chore: update generated routing rules'
+          git push
