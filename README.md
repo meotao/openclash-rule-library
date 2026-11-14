@@ -32,3 +32,11 @@ python3 scripts/build_rules.py --category media
 ```
 
 输出位于 `generated/`。完整配置由 `scripts/integrate_openclash.py` 生成：OpenClash 使用 `/etc/openclash/rule_provider/` 本地 Provider 路径，FlClash 使用配置目录旁的 `ruleset/openclash-rule-library/`。AppleFlow、广告和隐私分别由独立的 GitHub Actions 工作流更新；上游失败时工作流不会提交空输出。
+
+## Public rule distribution
+
+The private build can publish rule-only YAML outputs to `meitao/watchyourlan-ipk-seed-ac2/package/config/` using the `publish-public-rules.yml` workflow. It requires a repository secret named `PUBLIC_RULE_REPO_TOKEN` with write access to the public distribution repository. Full OpenClash/FlClash configurations remain local and can use the public Raw URL base:
+
+```text
+https://raw.githubusercontent.com/meitao/watchyourlan-ipk-seed-ac2/main/package/config/
+```
