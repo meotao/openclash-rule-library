@@ -105,14 +105,15 @@ AWAvenue 继续作为 OpenClash 大陆绕过例外的来源。EasyList 和 EasyP
 
 统一指向 `🌏 国内媒体`。
 
-其他服务暂时保留独立分类：
+其他服务暂时保留独立分类，未讨论的 Google、Microsoft 和 GFW 规则保持当前配置原样：
 
-- `GoogleFCM`
-- `GoogleCN`
+- `GoogleFCM`：保持原策略组和规则内容。
+- `GoogleCN`：保持原策略组和规则内容。
+- `Bing`：保持原策略组和规则内容。
+- `OneDrive`：保持原策略组和规则内容。
+- `Microsoft`：保持原策略组和规则内容。
+- `ProxyGFWlist`：保持原策略组和规则内容。
 - `SteamCN`
-- `Bing`
-- `OneDrive`
-- `Microsoft`
 - `Epic`
 - `Origin`
 - `Sony`
@@ -121,7 +122,8 @@ AWAvenue 继续作为 OpenClash 大陆绕过例外的来源。EasyList 和 EasyP
 - `ChinaDomain`
 - `ChinaCompanyIp`
 - `Download`
-- `ProxyGFWlist`
+
+本次架构整理不合并、不删减、不改变上述 Google、Microsoft 和 GFW 规则。
 
 ## 4. 规则优先级
 
