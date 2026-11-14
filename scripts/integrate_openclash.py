@@ -119,11 +119,12 @@ def existing_provider_blocks(block: str) -> dict[str, str]:
     return result
 
 
-def provider_block(name: str, filename: str, fmt: str) -> str:
-    return f"  {name}:\n    type: file\n    behavior: classical\n    format: {fmt}\n    path: ./{filename}\n"
+def provider_block(name: str, filename: str, fmt: str, provider_root: str) -> str:
+    root = provider_root.rstrip("/")
+    return f"  {name}:\n    type: file\n    behavior: classical\n    format: {fmt}\n    path: {root}/{filename}\n"
 
 
-def providers_block(original: str) -> str:
+def providers_block(original: str, provider_root: str) -> str:
     _, old_block, _ = block_between(original, "rule-providers:", "\u0000") if "\u0000" in original else ("", original[original.index("rule-providers:"):], "")
     blocks = existing_provider_blocks(old_block)
     lines = ["rule-providers:"]
@@ -131,7 +132,7 @@ def providers_block(original: str) -> str:
         if name in blocks:
             lines.append(blocks[name].rstrip("\n"))
     for name, (filename, fmt) in GENERATED_PROVIDERS.items():
-        lines.append(provider_block(name, filename, fmt).rstrip("\n"))
+        lines.append(provider_block(name, filename, fmt, provider_root).rstrip("\n"))
     return "\n".join(lines) + "\n"
 
 
@@ -143,10 +144,10 @@ def fake_ip_block(text: str, generated: Path) -> str:
     return prefix + "  fake-ip-filter:\n" + "\n".join(local + values) + "\n" + suffix
 
 
-def integrate(baseline: Path, output: Path, generated: Path) -> None:
+def integrate(baseline: Path, output: Path, generated: Path, provider_root: str) -> None:
     original = baseline.read_text()
     proxy_start = original.index("proxy-groups:\n")
-    new = original[:proxy_start] + group_block() + rule_block() + providers_block(original)
+    new = original[:proxy_start] + group_block() + rule_block() + providers_block(original, provider_root)
     new = fake_ip_block(new, generated / "fake-ip-filter.yaml")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(new)
@@ -156,8 +157,9 @@ def main() -> None:
     parser.add_argument("--baseline", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--generated", required=True, type=Path)
+    parser.add_argument("--provider-root", default="./")
     args = parser.parse_args()
-    integrate(args.baseline, args.output, args.generated)
+    integrate(args.baseline, args.output, args.generated, args.provider_root)
     print(args.output)
 
 if __name__ == "__main__":
