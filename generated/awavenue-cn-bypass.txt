@@ -71,17 +71,16 @@ DOMAIN,admarketing.yahoo.net
 DOMAIN,admobile.top
 DOMAIN,adreq.vivo.com.cn
 DOMAIN,ads-api-o.api.leiniao.com
-DOMAIN,ads-api.tiktok.com
 DOMAIN,ads-api.twitter.com
 DOMAIN,ads-img-al.xhscdn.com
+DOMAIN,ads-img-bak.xhscdn.com
 DOMAIN,ads-img-qc.xhscdn.com
-DOMAIN,ads-jp.tiktok.com
 DOMAIN,ads-marketing-vivofs.vivo.com.cn
 DOMAIN,ads-sdk-api.ranfenghd.com
-DOMAIN,ads-sg.tiktok.com
 DOMAIN,ads-shopping.shouqianba.com
 DOMAIN,ads-video-al.xhscdn.com
 DOMAIN,ads-video-qc.xhscdn.com
+DOMAIN,ads-vp5.xhscdn.com
 DOMAIN,ads.95516.com
 DOMAIN,ads.adfunlink.com
 DOMAIN,ads.auctions.yahoo.com
@@ -99,7 +98,6 @@ DOMAIN,ads.pubmatic.com
 DOMAIN,ads.raidrive.com
 DOMAIN,ads.servebom.com
 DOMAIN,ads.service.kugou.com
-DOMAIN,ads.tiktok.com
 DOMAIN,ads.v3mh.com
 DOMAIN,ads.youtube.com
 DOMAIN,ads.zhinengxiyifang.cn
@@ -136,7 +134,6 @@ DOMAIN,adsmind.gdtimg.com
 DOMAIN,adsmind.ugdtimg.com
 DOMAIN,adsmoloco.com
 DOMAIN,adsp.xunlei.com
-DOMAIN,adspecs.yahoo.com
 DOMAIN,adstat.izuiyou.com
 DOMAIN,adstats.tencentmusic.com
 DOMAIN,adstextview.qq.com
@@ -144,9 +141,7 @@ DOMAIN,adstore-1252524079.file.myqcloud.com
 DOMAIN,adstore-index-1252524079.file.myqcloud.com
 DOMAIN,adstrategy.biz.weibo.com
 DOMAIN,adstudio-assets.scdn.co
-DOMAIN,adstudio.spotify.com
 DOMAIN,adtago.s3.amazonaws.com
-DOMAIN,adtech.yahooinc.com
 DOMAIN,adtrack.quark.cn
 DOMAIN,adtracker.adfunlink.com
 DOMAIN,adtracker.medproad.com
@@ -154,12 +149,6 @@ DOMAIN,adui.tg.meitu.com
 DOMAIN,adv-api.shenshiads.com
 DOMAIN,adv.sec.intl.miui.com
 DOMAIN,adv.sec.miui.com
-DOMAIN,advertising-api-eu.amazon.com
-DOMAIN,advertising-api-fe.amazon.com
-DOMAIN,advertising-api.amazon.com
-DOMAIN,advertising.apple.com
-DOMAIN,advertising.yahoo.com
-DOMAIN,advertising.yandex.ru
 DOMAIN,advice-ads.s3.amazonaws.com
 DOMAIN,adview.cn
 DOMAIN,adx-ad.smart-tv.cn
@@ -239,7 +228,6 @@ DOMAIN,bdapi.ads.oppomobile.com
 DOMAIN,beizi.biz
 DOMAIN,bgg.baidu.com
 DOMAIN,bianxian.com
-DOMAIN,bingads.microsoft.com
 DOMAIN,biz.weibo.com
 DOMAIN,bj-td-menta-01-callback.advlion.com
 DOMAIN,bj.ad.track.66mobi.com
@@ -281,7 +269,6 @@ DOMAIN,config.inmobi.com
 DOMAIN,config.unityads.unity3d.com
 DOMAIN,cpc-service-square.aiclk.com
 DOMAIN,cpro.baidustatic.com
-DOMAIN,csjplatform.com
 DOMAIN,d.applovin.com
 DOMAIN,d.applvn.com
 DOMAIN,da.anythinktech.com
@@ -378,6 +365,7 @@ DOMAIN,ks.ferlytc.com
 DOMAIN,l6.fancyapi.com
 DOMAIN,launcher.smart-tv.cn
 DOMAIN,launcherimg.smart-tv.cn
+DOMAIN,lf-event-manager.oceanengine.com
 DOMAIN,lf3-ad-union-sdk.pglstatp-toutiao.com
 DOMAIN,lf6-ad-union-sdk.pglstatp-toutiao.com
 DOMAIN,lftxali.fancyapi.com
@@ -585,8 +573,6 @@ DOMAIN,tvapp.hpplay.cn
 DOMAIN,tx-ad.a.yximgs.com
 DOMAIN,tytx.m.cn.miaozhen.com
 DOMAIN,uapi.ads.heytapmobi.com
-DOMAIN,union.baidu.cn
-DOMAIN,union.baidu.com
 DOMAIN,unityads.unity3d.com
 DOMAIN,update0.aiclk.com
 DOMAIN,us.l.qq.com
@@ -653,7 +639,6 @@ DOMAIN-SUFFIX,ad.gameley.com
 DOMAIN-SUFFIX,adintl.cn
 DOMAIN-SUFFIX,adsmoloco.com
 DOMAIN-SUFFIX,adx.adwangmai.com
-DOMAIN-SUFFIX,data.hicloud.com
 DOMAIN-SUFFIX,ubixioe.com
 DOMAIN-SUFFIX,unityads.unity3d.com
 DOMAIN-SUFFIX,vlion.cn
