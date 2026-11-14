@@ -1,0 +1,73 @@
+{
+  "appleflow_siri": {
+    "url": "https://raw.githubusercontent.com/Kianuni/AppleFlow/main/rules/clash/Siri-Direct.yaml",
+    "output": "AppleFlow-Siri-Direct.yaml",
+    "category": "appleflow_siri"
+  },
+  "appleflow_pcc": {
+    "url": "https://raw.githubusercontent.com/Kianuni/AppleFlow/main/rules/clash/Apple-PCC.yaml",
+    "category": "appleflow_ai"
+  },
+  "appleflow_ai_ext": {
+    "url": "https://raw.githubusercontent.com/Kianuni/AppleFlow/main/rules/clash/Apple-AI-Ext.yaml",
+    "category": "appleflow_ai"
+  },
+  "awavenue_ads": {
+    "url": "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash-Classical-Only.Ads.yaml",
+    "category": "ads",
+    "output": "Ads-Reject.yaml"
+  },
+  "easylist": {
+    "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanEasyList.list",
+    "category": "ads"
+  },
+  "easyprivacy": {
+    "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanEasyPrivacy.list",
+    "category": "privacy",
+    "output": "Privacy-Trackers.yaml"
+  },
+  "ai": {
+    "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/AI.list",
+    "category": "ai"
+  },
+  "openai": {
+    "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/OpenAi.list",
+    "category": "ai"
+  },
+  "telegram": {
+    "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Telegram.list",
+    "category": "foreign_media"
+  },
+  "proxy_media": {
+    "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/ProxyMedia.yaml",
+    "category": "foreign_media"
+  },
+  "netflix": {
+    "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Netflix.list",
+    "category": "foreign_media"
+  },
+  "youtube": {
+    "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/YouTube.list",
+    "category": "foreign_media"
+  },
+  "bahamut": {
+    "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Bahamut.list",
+    "category": "foreign_media"
+  },
+  "bilibili_hmt": {
+    "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/BilibiliHMT.list",
+    "category": "domestic_media"
+  },
+  "bilibili": {
+    "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Bilibili.list",
+    "category": "domestic_media"
+  },
+  "china_media": {
+    "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/ChinaMedia.yaml",
+    "category": "domestic_media"
+  },
+  "netease_music": {
+    "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/NetEaseMusic.list",
+    "category": "domestic_media"
+  }
+}

@@ -1,0 +1,21 @@
+# Generated AppleFlow Fake-IP exclusions
+fake-ip-filter:
+  - +.app.apple.com
+  - +.apple-relay.akamaized.net
+  - +.apple-relay.apple.com
+  - +.apple-relay.cloudflare.com
+  - +.apple-relay.fastly-edge.com
+  - +.cp4.cloudflare.com
+  - +.guzzoni.apple.com
+  - +.issuer.apple.com
+  - +.push.apple.com
+  - +.ropes.apple.com
+  - +.siri.apple.com
+  - +.smoot.apple.com
+  - dejavu.apple.com
+  - gspe1-ssl.ls.apple.com
+  - mask-api.icloud.com
+  - mask-h2.icloud.com
+  - mask.icloud.com
+  - sequoia.apple.com
+  - ss-cleanup-proxy-prod.us-east-1m.app.apple.com
