@@ -120,7 +120,7 @@ def existing_provider_blocks(block: str) -> dict[str, str]:
 
 
 def provider_block(name: str, filename: str, fmt: str) -> str:
-    return f"  {name}:\n    type: file\n    behavior: classical\n    format: {fmt}\n    path: ./ruleset/openclash-rule-library/{filename}\n"
+    return f"  {name}:\n    type: file\n    behavior: classical\n    format: {fmt}\n    path: ./{filename}\n"
 
 
 def providers_block(original: str) -> str:
@@ -151,10 +151,14 @@ def integrate(baseline: Path, output: Path, generated: Path) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(new)
 
-parser = argparse.ArgumentParser()
-parser.add_argument("--baseline", required=True, type=Path)
-parser.add_argument("--output", required=True, type=Path)
-parser.add_argument("--generated", required=True, type=Path)
-args = parser.parse_args()
-integrate(args.baseline, args.output, args.generated)
-print(args.output)
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--baseline", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--generated", required=True, type=Path)
+    args = parser.parse_args()
+    integrate(args.baseline, args.output, args.generated)
+    print(args.output)
+
+if __name__ == "__main__":
+    main()
