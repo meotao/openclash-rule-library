@@ -19,7 +19,7 @@ class IntegrationTests(unittest.TestCase):
         self.assertLess(index['- RULE-SET,AppleFlowSiri,🍎 AppleFlow Siri'], index['- RULE-SET,Apple,🍎 苹果服务'])
         self.assertLess(index['- RULE-SET,AppleFlowAI,🍎 AppleFlow AI'], index['- RULE-SET,Apple,🍎 苹果服务'])
         self.assertLess(index['- RULE-SET,AdsReject,🛑 广告拦截'], index['- RULE-SET,ChinaDomain,🎯 全球直连'])
-        self.assertEqual(rules[-1], 'MATCH,🐟 漏网之鱼')
+        self.assertEqual(rules[-1], '- MATCH,🐟 漏网之鱼')
 
 if __name__ == '__main__':
     unittest.main()
