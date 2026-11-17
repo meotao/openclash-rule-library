@@ -164,6 +164,7 @@ DOMAIN,adx-saas.advlion.com
 DOMAIN,adx-strategy-api-cn.statisticslinks.com
 DOMAIN,adx.ads.heytapmobi.com
 DOMAIN,adx.ads.oppomobile.com
+DOMAIN,adx.anythinktech.com
 DOMAIN,adx.appsdk.com.cn
 DOMAIN,adx.sogaha.cn
 DOMAIN,adx.tuia.cn
@@ -228,6 +229,7 @@ DOMAIN,bdapi.ads.oppomobile.com
 DOMAIN,beizi.biz
 DOMAIN,bgg.baidu.com
 DOMAIN,bianxian.com
+DOMAIN,bid.shanghailingye.cn
 DOMAIN,biz.weibo.com
 DOMAIN,bj-td-menta-01-callback.advlion.com
 DOMAIN,bj.ad.track.66mobi.com
@@ -261,7 +263,10 @@ DOMAIN,click.chinaliftoff.io
 DOMAIN,click.liftoff.io
 DOMAIN,click4.chinaliftoff.io
 DOMAIN,cloooud.com
+DOMAIN,cn-api-sec.anythinktech.com
 DOMAIN,cn-api.anythinktech.com
+DOMAIN,cn-da.anythinktech.com
+DOMAIN,cn-tk.anythinktech.com
 DOMAIN,commercial.shouji.360.cn
 DOMAIN,conf.hpplay.cn
 DOMAIN,config.chsmarttv.com
@@ -272,6 +277,7 @@ DOMAIN,cpro.baidustatic.com
 DOMAIN,d.applovin.com
 DOMAIN,d.applvn.com
 DOMAIN,da.anythinktech.com
+DOMAIN,da.statisticslinks.com
 DOMAIN,data.ads.oppomobile.com
 DOMAIN,datacollection.uve.weibo.com
 DOMAIN,dc.sigmob.cn
@@ -526,6 +532,7 @@ DOMAIN,sl.hpplay.cn
 DOMAIN,smad.ms.zhangyue.net
 DOMAIN,smartad.10010.com
 DOMAIN,sms.ads.oppomobile.com
+DOMAIN,ssapi.anythinktech.com
 DOMAIN,ssp.cloooud.com
 DOMAIN,static-s.iqiyi.com
 DOMAIN,static.ads-twitter.com
@@ -558,6 +565,7 @@ DOMAIN,tencent-dtv.m.cn.miaozhen.com
 DOMAIN,test.ad.xiaomi.com
 DOMAIN,test.e.ad.xiaomi.com
 DOMAIN,tk.anythinktech.com
+DOMAIN,tk.statisticslinks.com
 DOMAIN,tmead.y.qq.com
 DOMAIN,tmeadcomm.y.qq.com
 DOMAIN,tpc.googlesyndication-cn.com
