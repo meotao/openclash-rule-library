@@ -116,6 +116,9 @@ def generate(root: Path, offline: bool = False, category: str = "all") -> dict[s
             Rule("DOMAIN-SUFFIX", "stripecdn.com"),
             Rule("DOMAIN-SUFFIX", "segment.io"),
             Rule("DOMAIN-SUFFIX", "withpersona.com"),
+            Rule("DOMAIN-SUFFIX", "intercomassets.com"),
+            Rule("DOMAIN-SUFFIX", "hcaptcha.com"),
+            Rule("DOMAIN-SUFFIX", "gemini.google"),
         ]
         outputs["AI-All.yaml"] = merge(sources, ["ai", "openai"]) + supplemental_rules
     if category in ("all", "media"):
