@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from ipaddress import collapse_addresses, ip_network
 from pathlib import Path
 import json
 import re
 import urllib.request
 
 RULE_TYPES = {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "IP-CIDR", "IP-CIDR6"}
+GOOGLE_SOURCES = {"google_domains", "google_ranges", "google_cloud_ranges"}
 
 @dataclass(frozen=True, order=True)
 class Rule:
@@ -49,14 +51,17 @@ def fetch(url: str) -> str:
 def load_manifest(root: Path) -> dict:
     return json.loads((root / "sources.json").read_text())
 
+def read_source(root: Path, name: str, url: str, offline: bool) -> str:
+    fixture = root / "fixtures" / f"{name}.txt"
+    return fixture.read_text() if offline and fixture.exists() else fetch(url)
+
 def load_sources(root: Path, offline: bool = False, names: set[str] | None = None) -> dict[str, list[Rule]]:
     manifest = load_manifest(root)
     sources: dict[str, list[Rule]] = {}
     for name, item in manifest.items():
-        if names is not None and name not in names:
+        if name in GOOGLE_SOURCES or (names is not None and name not in names):
             continue
-        fixture = root / "fixtures" / f"{name}.txt"
-        text = fixture.read_text() if offline and fixture.exists() else fetch(item["url"])
+        text = read_source(root, name, item["url"], offline)
         parsed = dedupe(parse_rules(text))
         if not parsed:
             raise ValueError(f"empty or unsupported source: {name}")
@@ -70,12 +75,80 @@ def subtract(base: list[Rule], excluded: list[Rule]) -> list[Rule]:
     excluded_set = set(excluded)
     return sorted(rule for rule in base if rule not in excluded_set)
 
+def google_domain_rules(text: str) -> list[Rule]:
+    rules = []
+    for raw in text.splitlines():
+        line = raw.strip().lower()
+        if not line or line.startswith("#"):
+            continue
+        suffix = line.startswith("+.")
+        domain = line[2:] if suffix else line
+        if not re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)*", domain):
+            raise ValueError(f"Unsupported Google domain rule: {raw}")
+        rules.append(Rule("DOMAIN-SUFFIX" if suffix else "DOMAIN", domain))
+    rules = dedupe(rules)
+    if Rule("DOMAIN-SUFFIX", "google.com") not in rules:
+        raise ValueError("Google domain list is missing google.com")
+    return rules
+
+def google_ip_rules(google_json: str, cloud_json: str) -> list[Rule]:
+    def prefixes(text: str):
+        return [ip_network(row.get("ipv4Prefix") or row["ipv6Prefix"]) for row in json.loads(text)["prefixes"]]
+
+    google, cloud = prefixes(google_json), prefixes(cloud_json)
+    rules = []
+    for version, kind in ((4, "IP-CIDR"), (6, "IP-CIDR6")):
+        ranges = list(collapse_addresses(net for net in google if net.version == version))
+        excluded = list(collapse_addresses(net for net in cloud if net.version == version))
+        if not ranges or not excluded:
+            raise ValueError(f"Missing IPv{version} prefixes in Google or Google Cloud feed")
+        for cloud_range in excluded:
+            remaining = []
+            for google_range in ranges:
+                if google_range.subnet_of(cloud_range):
+                    continue
+                if cloud_range.subnet_of(google_range):
+                    remaining.extend(google_range.address_exclude(cloud_range))
+                else:
+                    remaining.append(google_range)
+            ranges = remaining
+        if not ranges:
+            raise ValueError(f"No Google service IPv{version} prefixes after Google Cloud exclusion")
+        rules.extend(Rule(kind, str(net), "no-resolve") for net in ranges)
+    return dedupe(rules)
+
+MICROSOFT_AI = [
+    Rule("DOMAIN", "sydney.bing.com"),
+    Rule("DOMAIN", "copilot-proxy.githubusercontent.com"),
+    Rule("DOMAIN", "copilot-telemetry.githubusercontent.com"),
+    Rule("DOMAIN-SUFFIX", "copilot.microsoft.com"),
+    Rule("DOMAIN-SUFFIX", "copilot.cloud.microsoft"),
+    Rule("DOMAIN-SUFFIX", "githubcopilot.com"),
+    Rule("DOMAIN-SUFFIX", "ai.azure.com"),
+    Rule("DOMAIN-SUFFIX", "openai.azure.com"),
+]
+
+def merged_ai_rules(ai: list[Rule], appleflow: list[Rule], google: list[Rule]) -> list[Rule]:
+    dedicated = google + MICROSOFT_AI
+    exact = {rule.value for rule in dedicated if rule.kind == "DOMAIN"}
+    suffixes = {rule.value for rule in dedicated if rule.kind == "DOMAIN-SUFFIX"}
+    retired = {Rule("DOMAIN-KEYWORD", "antigravity"), Rule("IP-CIDR", "34.8.0.0/16", "no-resolve")}
+    return [
+        rule for rule in dedupe(ai + appleflow)
+        if rule not in retired
+        and not (rule.kind == "DOMAIN" and rule.value in exact)
+        and not (
+            rule.kind in {"DOMAIN", "DOMAIN-SUFFIX"}
+            and any(rule.value == suffix or rule.value.endswith("." + suffix) for suffix in suffixes)
+        )
+    ]
+
 def generate(root: Path, offline: bool = False, category: str = "all") -> dict[str, int]:
     groups = {
         "appleflow": {"appleflow_siri", "appleflow_pcc", "appleflow_ai_ext"},
         "ads": {"awavenue_ads", "easylist"},
         "privacy": {"easyprivacy", "awavenue_ads", "easylist"},
-        "ai": {"ai", "openai"},
+        "ai": {"ai", "openai", "appleflow_pcc", "appleflow_ai_ext"},
         "media": {"telegram", "proxy_media", "netflix", "youtube", "bahamut", "bilibili_hmt", "bilibili", "china_media", "netease_music"},
     }
     needed = None if category == "all" else groups[category]
@@ -120,10 +193,19 @@ def generate(root: Path, offline: bool = False, category: str = "all") -> dict[s
             Rule("DOMAIN-SUFFIX", "hcaptcha.com"),
             Rule("DOMAIN-SUFFIX", "gemini.google"),
         ]
-        outputs["AI-All.yaml"] = merge(sources, ["ai", "openai"]) + supplemental_rules
+        ai = merge(sources, ["ai", "openai"]) + supplemental_rules
+        manifest = load_manifest(root)
+        google = {name: read_source(root, name, manifest[name]["url"], offline) for name in GOOGLE_SOURCES}
+        google_domains = google_domain_rules(google["google_domains"])
+        appleflow = merge(sources, ["appleflow_pcc", "appleflow_ai_ext"])
+        outputs["AI-All.yaml"] = ai
+        outputs["AI-Merged.yaml"] = merged_ai_rules(ai, appleflow, google_domains)
+        outputs["Google-Domains.yaml"] = google_domains
+        outputs["Google-IPs.yaml"] = google_ip_rules(google["google_ranges"], google["google_cloud_ranges"])
+        outputs["Microsoft-AI.yaml"] = MICROSOFT_AI
     if category in ("all", "media"):
         outputs["Foreign-Media.yaml"] = merge(sources, ["telegram", "proxy_media", "netflix", "youtube", "bahamut"])
         outputs["Domestic-Media.yaml"] = merge(sources, ["bilibili_hmt", "bilibili", "china_media", "netease_music"])
     for filename, rules in outputs.items():
         write_classical(generated / filename, rules, f"Generated by openclash-rule-library: {filename}")
-    return {filename: len(rules) for filename, rules in outputs.items()}
+    return {filename: len(dedupe(rules)) for filename, rules in outputs.items()}

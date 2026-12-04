@@ -34,6 +34,18 @@
     "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/OpenAi.list",
     "category": "ai"
   },
+  "google_domains": {
+    "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.list",
+    "category": "ai"
+  },
+  "google_ranges": {
+    "url": "https://www.gstatic.com/ipranges/goog.json",
+    "category": "ai"
+  },
+  "google_cloud_ranges": {
+    "url": "https://www.gstatic.com/ipranges/cloud.json",
+    "category": "ai"
+  },
   "telegram": {
     "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Telegram.list",
     "category": "foreign_media"

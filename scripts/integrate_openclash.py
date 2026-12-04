@@ -6,17 +6,19 @@ import re
 from pathlib import Path
 
 KEEP_PROVIDERS = {
-    "LocalAreaNetwork", "UnBan", "GoogleFCM", "GoogleCN", "SteamCN",
+    "LocalAreaNetwork", "UnBan", "SteamCN",
     "Bing", "OneDrive", "Microsoft", "Apple", "Epic", "Origin", "Sony",
     "Steam", "Nintendo", "ProxyGFWlist", "ChinaDomain", "ChinaCompanyIp", "Download",
 }
 GENERATED_PROVIDERS = {
     "WebRTCGuard": ("webrtc-guard.yaml", "yaml"),
     "AppleFlowSiri": ("AppleFlow-Siri-Direct.yaml", "yaml"),
-    "AppleFlowAI": ("AppleFlow-AI-Proxy.yaml", "yaml"),
     "AdsReject": ("Ads-Reject.yaml", "yaml"),
     "PrivacyTrackers": ("Privacy-Trackers.yaml", "yaml"),
-    "AIAll": ("AI-All.yaml", "yaml"),
+    "GoogleDomains": ("Google-Domains.yaml", "yaml"),
+    "GoogleIPs": ("Google-IPs.yaml", "yaml"),
+    "MicrosoftAI": ("Microsoft-AI.yaml", "yaml"),
+    "AIAll": ("AI-Merged.yaml", "yaml"),
     "ForeignMedia": ("Foreign-Media.yaml", "yaml"),
     "DomesticMedia": ("Domestic-Media.yaml", "yaml"),
 }
@@ -28,7 +30,23 @@ def block_between(text: str, start: str, end: str) -> tuple[str, str, str]:
     return text[:a], text[a:b], text[b:]
 
 
-def group_block() -> str:
+def group_block(existing: str = "") -> str:
+    server_groups = ["🖥️ Hhost服务器", "🖥️ DMIT服务器"]
+    if all(f"\n- name: {name}\n" in existing for name in server_groups):
+        entries = re.split(r"(?m)(?=^- name: )", existing)
+        obsolete = {"🍎 AppleFlow AI", "📢 谷歌FCM", "🌐 Google"}
+        kept = [entry for entry in entries if entry.split("\n", 1)[0].removeprefix("- name: ") not in obsolete]
+        groups = "".join(kept).replace("https://www.gstatic.com/generate_204", "https://cp.cloudflare.com/generate_204")
+        for name in obsolete - {"🌐 Google"}:
+            groups = groups.replace(f"  - {name}\n", "")
+        google = "- name: 🌐 Google\n  type: select\n  proxies:\n" + "".join(f"  - {name}\n" for name in server_groups)
+        if "\n- name: 💬 Ai平台\n" in groups:
+            groups = groups.replace("- name: 💬 Ai平台\n", google + "- name: 💬 Ai平台\n", 1)
+        else:
+            groups = groups.rstrip("\n") + "\n" + google
+        if "\n- name: GLOBAL\n  type: select\n  proxies:\n" in groups and "  - 🌐 Google\n" not in groups:
+            groups = groups.replace("- name: GLOBAL\n  type: select\n  proxies:\n", "- name: GLOBAL\n  type: select\n  proxies:\n  - 🌐 Google\n", 1)
+        return groups
     nodes = """  - DMIT-ipv4
   - DMIT-ipv6
   - Hhost-ipv4
@@ -36,7 +54,7 @@ def group_block() -> str:
   - Hhost-ipv6-2"""
     auto = """- name: ♻️ 自动选择
   type: url-test
-  url: https://www.gstatic.com/generate_204
+  url: https://cp.cloudflare.com/generate_204
   interval: 300
   tolerance: 50
   proxies:
@@ -46,14 +64,13 @@ def group_block() -> str:
   proxies:
 %s""" % nodes
     select_groups = [
+        ("🌐 Google", ["♻️ 自动选择", "🚀 手动切换"]),
         ("💬 Ai平台", ["♻️ 自动选择", "🚀 手动切换", "DIRECT"]),
         ("🍎 AppleFlow Siri", ["DIRECT", "REJECT"]),
-        ("🍎 AppleFlow AI", ["♻️ 自动选择", "🚀 手动切换"]),
         ("🌍 国外媒体", ["♻️ 自动选择", "🚀 手动切换", "DIRECT"]),
         ("🌏 国内媒体", ["DIRECT", "♻️ 自动选择", "🚀 手动切换"]),
         ("🛑 广告拦截", ["REJECT", "DIRECT"]),
         ("🛡️ 隐私保护", ["REJECT", "DIRECT"]),
-        ("📢 谷歌FCM", ["DIRECT", "♻️ 自动选择", "🚀 手动切换"]),
         ("🐟 漏网之鱼", ["♻️ 自动选择", "🚀 手动切换", "DIRECT"]),
         ("🍎 苹果服务", ["DIRECT", "♻️ 自动选择", "🚀 手动切换"]),
         ("🎯 全球直连", ["DIRECT", "♻️ 自动选择", "🚀 手动切换"]),
@@ -67,8 +84,8 @@ def group_block() -> str:
         pieces.extend([f"- name: {name}", "  type: select", "  proxies:"])
         pieces.extend(f"  - {proxy}" for proxy in proxies)
     global_proxies = [
-        "♻️ 自动选择", "🚀 手动切换", "💬 Ai平台", "🍎 AppleFlow Siri", "🍎 AppleFlow AI",
-        "🌍 国外媒体", "🌏 国内媒体", "🛑 广告拦截", "🛡️ 隐私保护", "📢 谷歌FCM",
+        "♻️ 自动选择", "🚀 手动切换", "🌐 Google", "💬 Ai平台", "🍎 AppleFlow Siri",
+        "🌍 国外媒体", "🌏 国内媒体", "🛑 广告拦截", "🛡️ 隐私保护",
         "🍎 苹果服务", "🎯 全球直连", "🐟 漏网之鱼", "Ⓜ️ 微软Bing", "Ⓜ️ 微软服务",
         "Ⓜ️ 微软云盘", "🎮 游戏平台", "DIRECT",
     ]
@@ -80,20 +97,20 @@ def group_block() -> str:
 def rule_block() -> str:
     rules = [
         "RULE-SET,LocalAreaNetwork,🎯 全球直连",
+        "AND,((RULE-SET,UnBan),(RULE-SET,GoogleDomains)),🌐 Google",
         "RULE-SET,UnBan,🎯 全球直连",
         "RULE-SET,WebRTCGuard,REJECT",
         "RULE-SET,AppleFlowSiri,🍎 AppleFlow Siri",
-        "RULE-SET,AppleFlowAI,🍎 AppleFlow AI",
         "RULE-SET,AdsReject,🛑 广告拦截",
         "RULE-SET,PrivacyTrackers,🛡️ 隐私保护",
-        "RULE-SET,GoogleFCM,📢 谷歌FCM",
-        "RULE-SET,GoogleCN,🎯 全球直连",
+        "RULE-SET,GoogleDomains,🌐 Google",
+        "RULE-SET,MicrosoftAI,Ⓜ️ 微软Bing",
+        "RULE-SET,AIAll,💬 Ai平台",
         "RULE-SET,SteamCN,🎯 全球直连",
         "RULE-SET,Bing,Ⓜ️ 微软Bing",
         "RULE-SET,OneDrive,Ⓜ️ 微软云盘",
         "RULE-SET,Microsoft,Ⓜ️ 微软服务",
         "RULE-SET,Apple,🍎 苹果服务",
-        "RULE-SET,AIAll,💬 Ai平台",
         "RULE-SET,ForeignMedia,🌍 国外媒体",
         "RULE-SET,DomesticMedia,🌏 国内媒体",
         "RULE-SET,Epic,🎮 游戏平台",
@@ -105,6 +122,7 @@ def rule_block() -> str:
         "RULE-SET,ChinaDomain,🎯 全球直连",
         "RULE-SET,ChinaCompanyIp,🎯 全球直连",
         "RULE-SET,Download,🎯 全球直连",
+        "AND,((NOT,((DOMAIN-REGEX,.+))),(RULE-SET,GoogleIPs,no-resolve)),🌐 Google",
         "GEOIP,cn,🎯 全球直连,no-resolve",
         "MATCH,🐟 漏网之鱼",
     ]
@@ -153,11 +171,31 @@ def fake_ip_block(text: str, generated: Path) -> str:
     return prefix + "  fake-ip-filter:\n" + "\n".join(local + values) + "\n" + suffix
 
 
+def google_dns_policy(text: str) -> str:
+    dns = re.search(r"(?ms)^dns:[ \t]*\n.*?(?=^[^\s#]|\Z)", text)
+    if dns is None:
+        raise ValueError("Baseline is missing the DNS block")
+    block = dns.group()
+    block, count = re.subn(r"(?m)^  respect-rules:[^\n]*", "  respect-rules: true", block)
+    if count == 0:
+        block = block.replace("dns:\n", "dns:\n  respect-rules: true\n", 1)
+    mapping = re.search(r"(?m)^  nameserver-policy:[ \t]*([^\n]*)\n", block)
+    if mapping and mapping[1].strip() not in {"", "{}"} and not mapping[1].lstrip().startswith("#"):
+        raise ValueError("Expected a block-style DNS nameserver-policy mapping")
+    policy = '    "rule-set:GoogleDomains": ["https://1.1.1.1/dns-query#🌐 Google", "https://8.8.8.8/dns-query#🌐 Google"]\n'
+    block = re.sub(r'''(?m)^    ["']?rule-set:GoogleDomains["']?:[^\n]*\n(?:(?:^      |^    - )[^\n]*\n)*''', "", block)
+    if mapping:
+        block = re.sub(r"(?m)^  nameserver-policy:[^\n]*\n", "  nameserver-policy:\n" + policy, block, count=1)
+    else:
+        block = block.rstrip("\n") + "\n  nameserver-policy:\n" + policy
+    return text[:dns.start()] + block + text[dns.end():]
+
+
 def integrate(baseline: Path, output: Path, generated: Path, provider_root: str, provider_mode: str, provider_base_url: str) -> None:
     original = baseline.read_text()
-    proxy_start = original.index("proxy-groups:\n")
-    new = original[:proxy_start] + group_block() + rule_block() + providers_block(original, provider_root, provider_mode, provider_base_url)
-    new = fake_ip_block(new, generated / "fake-ip-filter.yaml")
+    prefix, groups, _ = block_between(original, "proxy-groups:\n", "rules:\n")
+    new = prefix + group_block(groups) + rule_block() + providers_block(original, provider_root, provider_mode, provider_base_url)
+    new = google_dns_policy(fake_ip_block(new, generated / "fake-ip-filter.yaml"))
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(new)
 

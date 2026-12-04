@@ -15,6 +15,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: python scripts/build_rules.py --category all
+      - run: python -m unittest discover -s tests -v && python scripts/validate_outputs.py
       - uses: actions/checkout@v4
         with:
           repository: meotao/watchyourlan-ipk-seed-ac2
@@ -26,6 +27,10 @@ jobs:
           cp generated/Ads-Reject.yaml public-rules/package/config/
           cp generated/Privacy-Trackers.yaml public-rules/package/config/
           cp generated/AI-All.yaml public-rules/package/config/
+          cp generated/AI-Merged.yaml public-rules/package/config/
+          cp generated/Google-Domains.yaml public-rules/package/config/
+          cp generated/Google-IPs.yaml public-rules/package/config/
+          cp generated/Microsoft-AI.yaml public-rules/package/config/
           cp generated/Foreign-Media.yaml public-rules/package/config/
           cp generated/Domestic-Media.yaml public-rules/package/config/
           cd public-rules

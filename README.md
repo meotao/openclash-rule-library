@@ -5,14 +5,14 @@
 ## 当前架构
 
 - AppleFlow Siri：独立输出和独立工作流，策略为 `DIRECT/REJECT`。
-- AppleFlow AI：独立输出和独立策略组，只使用代理节点。
+- Google：Google 域名和双栈服务 IP 统一进入 `🌐 Google`。域名单独使用随组出站的 DoH，纯 IP 规则扣除官方 Google Cloud 前缀。
 - WebRTC 防护：独立 classical Provider，拦截常见 STUN/TURN 端口和 `stun` 域名，动作固定为 `REJECT`，位于内网必要规则之后、业务规则之前。
-- 普通 AI：AI 与 OpenAi 合并到 `💬 Ai平台`。
+- AI：普通 AI、OpenAI 和 AppleFlow AI 合并到 `💬 Ai平台`。Google 域名移至 Google 组，微软 AI 域名移至 `Ⓜ️ 微软Bing`。
 - 国外媒体：Telegram、国外媒体、Netflix、YouTube、Bahamut 合并。
 - 国内媒体：Bilibili、ChinaMedia、NetEaseMusic 合并。
 - 广告：AWAvenue + EasyList，输出 `Ads-Reject`。
 - 隐私：EasyPrivacy 独立输出 `Privacy-Trackers`。
-- Google、Microsoft、GFW 规则保持现有来源和策略不变。
+- 通用 Microsoft 和 GFW 规则保留现有来源。Microsoft AI 的专项规则优先于两者和通用 AI。
 
 ## 本地构建
 
@@ -36,8 +36,10 @@ python3 scripts/build_rules.py --category media
 
 ## Public rule distribution
 
-The private build can publish rule-only YAML outputs to `meitao/watchyourlan-ipk-seed-ac2/package/config/` using the `publish-public-rules.yml` workflow. It requires a repository secret named `PUBLIC_RULE_REPO_TOKEN` with write access to the public distribution repository. Full OpenClash/FlClash configurations remain local and can use the public Raw URL base:
+The private build can publish rule-only YAML outputs to `meotao/watchyourlan-ipk-seed-ac2/package/config/` using the `publish-public-rules.yml` workflow. It requires a repository secret named `PUBLIC_RULE_REPO_TOKEN` with write access to the public distribution repository. Full OpenClash/FlClash configurations remain local and can use the public Raw URL base:
 
 ```text
-https://raw.githubusercontent.com/meitao/watchyourlan-ipk-seed-ac2/main/package/config/
+https://raw.githubusercontent.com/meotao/watchyourlan-ipk-seed-ac2/main/package/config/
 ```
+
+升级后的配置引用 `AI-Merged.yaml`、`Google-Domains.yaml`、`Google-IPs.yaml`、`Microsoft-AI.yaml`。发布流程继续生成旧客户端使用的 `AI-All.yaml` 和 `AppleFlow-AI-Proxy.yaml`。仅刷新旧配置的规则提供者不会安装新的策略组和 DNS 策略。
