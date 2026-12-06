@@ -16,6 +16,18 @@ jobs:
           python-version: '3.11'
       - run: python scripts/build_rules.py --category all
       - run: python -m unittest discover -s tests -v && python scripts/validate_outputs.py
+      - name: Install mihomo for MRS compilation
+        run: |
+          MIHOMO_TAG=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'])")
+          curl -fsSL "https://github.com/MetaCubeX/mihomo/releases/download/${MIHOMO_TAG}/mihomo-linux-amd64-${MIHOMO_TAG}.gz" -o /tmp/mihomo.gz
+          gunzip -f /tmp/mihomo.gz
+          chmod +x /tmp/mihomo
+          /tmp/mihomo -v
+      - name: Compile merged Ads & Privacy MRS rulesets
+        run: |
+          /tmp/mihomo convert-ruleset domain text generated/Ads-Reject.domains.txt generated/Ads-Reject.mrs
+          /tmp/mihomo convert-ruleset domain text generated/Privacy-Trackers.domains.txt generated/Privacy-Trackers.mrs
+          ls -lh generated/Ads-Reject.mrs generated/Privacy-Trackers.mrs
       - uses: actions/checkout@v4
         with:
           repository: meotao/watchyourlan-ipk-seed-ac2
@@ -25,7 +37,9 @@ jobs:
           cp generated/AppleFlow-Siri-Direct.yaml public-rules/package/config/
           cp generated/AppleFlow-AI-Proxy.yaml public-rules/package/config/
           cp generated/Ads-Reject.yaml public-rules/package/config/
+          cp generated/Ads-Reject.mrs public-rules/package/config/
           cp generated/Privacy-Trackers.yaml public-rules/package/config/
+          cp generated/Privacy-Trackers.mrs public-rules/package/config/
           cp generated/AI-All.yaml public-rules/package/config/
           cp generated/AI-Merged.yaml public-rules/package/config/
           cp generated/Google-Domains.yaml public-rules/package/config/
