@@ -15,9 +15,18 @@ jobs:
         with:
           python-version: '3.11'
       - run: python scripts/build_rules.py --category ads
+      - name: Install mihomo for MRS compilation
+        run: |
+          MIHOMO_TAG=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'])")
+          curl -fsSL "https://github.com/MetaCubeX/mihomo/releases/download/${MIHOMO_TAG}/mihomo-linux-amd64-${MIHOMO_TAG}.gz" -o /tmp/mihomo.gz
+          gunzip -f /tmp/mihomo.gz
+          chmod +x /tmp/mihomo
+          /tmp/mihomo -v
+      - name: Compile Ads-Reject.mrs
+        run: /tmp/mihomo convert-ruleset domain text generated/Ads-Reject.domains.txt generated/Ads-Reject.mrs
       - run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add generated/Ads-Reject.yaml generated/awavenue-cn-bypass.txt
+          git add generated/Ads-Reject.yaml generated/Ads-Reject.domains.txt generated/Ads-Reject.mrs generated/awavenue-cn-bypass.txt
           git diff --cached --quiet || git commit -m 'chore: update advertising outputs'
           git push
