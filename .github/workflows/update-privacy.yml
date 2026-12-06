@@ -15,9 +15,18 @@ jobs:
         with:
           python-version: '3.11'
       - run: python scripts/build_rules.py --category privacy
+      - name: Install mihomo for MRS compilation
+        run: |
+          MIHOMO_TAG=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'])")
+          curl -fsSL "https://github.com/MetaCubeX/mihomo/releases/download/${MIHOMO_TAG}/mihomo-linux-amd64-${MIHOMO_TAG}.gz" -o /tmp/mihomo.gz
+          gunzip -f /tmp/mihomo.gz
+          chmod +x /tmp/mihomo
+          /tmp/mihomo -v
+      - name: Compile Privacy-Trackers.mrs
+        run: /tmp/mihomo convert-ruleset domain text generated/Privacy-Trackers.domains.txt generated/Privacy-Trackers.mrs
       - run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add generated/Privacy-Trackers.yaml
+          git add generated/Privacy-Trackers.yaml generated/Privacy-Trackers.domains.txt generated/Privacy-Trackers.mrs
           git diff --cached --quiet || git commit -m 'chore: update privacy outputs'
           git push
