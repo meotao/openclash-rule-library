@@ -17,14 +17,30 @@
     "category": "ads",
     "output": "Ads-Reject.yaml"
   },
+  "acl_program_ad": {
+    "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanProgramAD.list",
+    "category": "ads"
+  },
+  "acl_easylist_cn": {
+    "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanEasyListChina.list",
+    "category": "ads"
+  },
   "easylist": {
     "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanEasyList.list",
+    "category": "ads"
+  },
+  "cats_adrules": {
+    "url": "https://raw.githubusercontent.com/Cats-Team/AdRules/main/adrules.list",
     "category": "ads"
   },
   "easyprivacy": {
     "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanEasyPrivacy.list",
     "category": "privacy",
     "output": "Privacy-Trackers.yaml"
+  },
+  "miui_privacy": {
+    "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/MIUIPrivacy.list",
+    "category": "privacy"
   },
   "ai": {
     "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/AI.list",
