@@ -38,11 +38,28 @@ def parse_rules(text: str) -> list[Rule]:
 def dedupe(rules: list[Rule]) -> list[Rule]:
     return sorted(set(rules))
 
+ADS_SOURCES = ["awavenue_ads", "acl_program_ad", "acl_easylist_cn", "easylist", "cats_adrules"]
+PRIVACY_SOURCES = ["easyprivacy", "miui_privacy"]
+ADS_SUPPLEMENTAL = [
+    Rule("DOMAIN-SUFFIX", "vidoomy.com"),
+    Rule("DOMAIN-SUFFIX", "rtbhouse.com"),
+    Rule("DOMAIN-SUFFIX", "ctolabperfstats.com"),
+]
+
 def write_classical(path: Path, rules: list[Rule], header: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     lines = [f"# {header}", "payload:"]
     lines.extend(f"  - {rule.line()}" for rule in dedupe(rules))
     path.write_text("\n".join(lines) + "\n")
+
+def write_domain_text(path: Path, rules: list[Rule]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    entries = sorted({
+        ("+" + "." + rule.value) if rule.kind == "DOMAIN-SUFFIX" else rule.value
+        for rule in rules
+        if rule.kind in {"DOMAIN", "DOMAIN-SUFFIX"} and rule.value
+    })
+    path.write_text("\n".join(entries) + "\n")
 
 def fetch(url: str) -> str:
     request = urllib.request.Request(url, headers={"User-Agent": "openclash-rule-library/0.1"})
@@ -146,8 +163,8 @@ def merged_ai_rules(ai: list[Rule], appleflow: list[Rule], google: list[Rule]) -
 def generate(root: Path, offline: bool = False, category: str = "all") -> dict[str, int]:
     groups = {
         "appleflow": {"appleflow_siri", "appleflow_pcc", "appleflow_ai_ext"},
-        "ads": {"awavenue_ads", "easylist"},
-        "privacy": {"easyprivacy", "awavenue_ads", "easylist"},
+        "ads": set(ADS_SOURCES),
+        "privacy": set(PRIVACY_SOURCES) | set(ADS_SOURCES),
         "ai": {"ai", "openai", "appleflow_pcc", "appleflow_ai_ext"},
         "media": {"telegram", "proxy_media", "netflix", "youtube", "bahamut", "bilibili_hmt", "bilibili", "china_media", "netease_music"},
     }
@@ -166,13 +183,16 @@ def generate(root: Path, offline: bool = False, category: str = "all") -> dict[s
         fake_ip_values.append("+.push.apple.com")
         (generated / "fake-ip-filter.yaml").write_text("# Generated AppleFlow Fake-IP exclusions\nfake-ip-filter:\n" + "".join(f"  - {value}\n" for value in sorted(set(fake_ip_values))))
     if category in ("all", "ads"):
-        ads = merge(sources, ["awavenue_ads", "easylist"])
+        ads = dedupe(merge(sources, ADS_SOURCES) + ADS_SUPPLEMENTAL)
         outputs["Ads-Reject.yaml"] = ads
+        write_domain_text(generated / "Ads-Reject.domains.txt", ads)
         avenue = [rule for rule in sources["awavenue_ads"] if rule.kind in {"DOMAIN", "DOMAIN-SUFFIX"}]
         (generated / "awavenue-cn-bypass.txt").write_text("\n".join(rule.line() for rule in avenue) + "\n")
     if category in ("all", "privacy"):
-        ads = merge(sources, ["awavenue_ads", "easylist"])
-        outputs["Privacy-Trackers.yaml"] = subtract(sources["easyprivacy"], ads)
+        ads = dedupe(merge(sources, ADS_SOURCES) + ADS_SUPPLEMENTAL)
+        privacy = subtract(merge(sources, PRIVACY_SOURCES), ads)
+        outputs["Privacy-Trackers.yaml"] = privacy
+        write_domain_text(generated / "Privacy-Trackers.domains.txt", privacy)
     if category in ("all", "ai"):
         supplemental_rules = [
             Rule("DOMAIN-SUFFIX", "clau.de"),
