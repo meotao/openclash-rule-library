@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from rules import Rule, dedupe, google_domain_rules, google_ip_rules, merged_ai_rules, parse_rules, subtract
+from rules import Rule, apple_direct_rules, apple_proxy_rules, dedupe, google_domain_rules, google_ip_rules, merged_ai_rules, parse_rules, subtract
 
 class RuleTests(unittest.TestCase):
     def test_parse_and_dedupe_preserve_semantics(self):
@@ -41,6 +41,33 @@ DOMAIN-SUFFIX,openaiapi-site.azureedge.net
         cloud = json.dumps({"prefixes": [{"ipv4Prefix": "192.0.2.0/25"}, {"ipv6Prefix": "2001:db8::/33"}]})
         rules = google_ip_rules(google, cloud)
         self.assertEqual(rules, [Rule("IP-CIDR", "192.0.2.128/25", "no-resolve"), Rule("IP-CIDR6", "2001:db8:8000::/33", "no-resolve")])
+
+    def test_apple_split_merges_siri_into_direct_and_excludes_non_apple_and_proxy_items(self):
+        upstream = parse_rules("""DOMAIN-SUFFIX,apple.com
+DOMAIN-SUFFIX,cdn-apple.com
+DOMAIN-SUFFIX,akadns.net
+DOMAIN-SUFFIX,crashlytics.com
+DOMAIN-SUFFIX,appstore.com
+DOMAIN-SUFFIX,apple.news
+IP-CIDR,17.0.0.0/8,no-resolve
+""")
+        siri = parse_rules("""DOMAIN,dejavu.apple.com
+DOMAIN-SUFFIX,siri.apple.com
+DOMAIN-SUFFIX,guzzoni.apple.com
+""")
+        proxy = apple_proxy_rules()
+        direct = apple_direct_rules(upstream, siri)
+        self.assertIn(Rule("DOMAIN-KEYWORD", "-buy.itunes.apple.com"), proxy)
+        self.assertIn(Rule("DOMAIN", "auth.itunes.apple.com"), proxy)
+        self.assertIn(Rule("DOMAIN", "gsp64-ssl.ls.apple.com"), proxy)
+        self.assertNotIn(Rule("DOMAIN-SUFFIX", "itunes.apple.com"), proxy)
+        self.assertIn(Rule("DOMAIN-SUFFIX", "siri.apple.com"), direct)
+        self.assertIn(Rule("DOMAIN", "dejavu.apple.com"), direct)
+        self.assertIn(Rule("DOMAIN-SUFFIX", "cdn-apple.com"), direct)
+        self.assertNotIn(Rule("DOMAIN-SUFFIX", "akadns.net"), direct)
+        self.assertNotIn(Rule("DOMAIN-SUFFIX", "crashlytics.com"), direct)
+        self.assertNotIn(Rule("DOMAIN-SUFFIX", "appstore.com"), direct)
+        self.assertNotIn(Rule("DOMAIN-SUFFIX", "apple.news"), direct)
 
 if __name__ == "__main__":
     unittest.main()

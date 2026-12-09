@@ -36,6 +36,8 @@ jobs:
       - run: |
           cp generated/AppleFlow-Siri-Direct.yaml public-rules/package/config/
           cp generated/AppleFlow-AI-Proxy.yaml public-rules/package/config/
+          cp generated/Apple-Proxy.yaml public-rules/package/config/
+          cp generated/Apple-Direct.yaml public-rules/package/config/
           cp generated/Ads-Reject.yaml public-rules/package/config/
           cp generated/Ads-Reject.mrs public-rules/package/config/
           cp generated/Privacy-Trackers.yaml public-rules/package/config/

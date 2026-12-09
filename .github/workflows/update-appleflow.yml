@@ -18,6 +18,6 @@ jobs:
       - run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add generated/AppleFlow-Siri-Direct.yaml generated/AppleFlow-AI-Proxy.yaml generated/fake-ip-filter.yaml
+          git add generated/AppleFlow-Siri-Direct.yaml generated/AppleFlow-AI-Proxy.yaml generated/Apple-Proxy.yaml generated/Apple-Direct.yaml generated/fake-ip-filter.yaml
           git diff --cached --quiet || git commit -m 'chore: update AppleFlow outputs'
           git push

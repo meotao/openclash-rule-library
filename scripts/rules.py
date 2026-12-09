@@ -145,6 +145,51 @@ MICROSOFT_AI = [
     Rule("DOMAIN-SUFFIX", "openai.azure.com"),
 ]
 
+# Low-bandwidth Apple authentication, App Store sign-in/purchase APIs, and overseas
+# services routed via 🍎 苹果分流. Bulk download CDNs (iosapps/osxapps.itunes.apple.com,
+# aaplimg.com, cdn-apple.com, mzstatic.com) remain in 🍎 苹果直连.
+APPLE_PROXY = [
+    Rule("DOMAIN", "appleid.apple.com"),
+    Rule("DOMAIN", "appleid.cdn-apple.com"),
+    Rule("DOMAIN", "auth.itunes.apple.com"),
+    Rule("DOMAIN", "bag.itunes.apple.com"),
+    Rule("DOMAIN", "buy.itunes.apple.com"),
+    Rule("DOMAIN", "client-api.itunes.apple.com"),
+    Rule("DOMAIN", "gsa.apple.com"),
+    Rule("DOMAIN", "gsas.apple.com"),
+    Rule("DOMAIN", "gsp64-ssl.ls.apple.com"),
+    Rule("DOMAIN", "idmsa.apple.com"),
+    Rule("DOMAIN", "init.itunes.apple.com"),
+    Rule("DOMAIN", "mzstorekit-sb.itunes.apple.com"),
+    Rule("DOMAIN", "mzstorekit.itunes.apple.com"),
+    Rule("DOMAIN", "pd.itunes.apple.com"),
+    Rule("DOMAIN", "play.itunes.apple.com"),
+    Rule("DOMAIN", "se-edge.itunes.apple.com"),
+    Rule("DOMAIN", "search.itunes.apple.com"),
+    Rule("DOMAIN", "su.itunes.apple.com"),
+    Rule("DOMAIN", "upp.itunes.apple.com"),
+    Rule("DOMAIN", "xp.apple.com"),
+    Rule("DOMAIN-KEYWORD", "-buy.itunes.apple.com"),
+    Rule("DOMAIN-SUFFIX", "apple.news"),
+    Rule("DOMAIN-SUFFIX", "apps.apple.com"),
+    Rule("DOMAIN-SUFFIX", "appstore.com"),
+    Rule("DOMAIN-SUFFIX", "lookup-api.apple.com"),
+    Rule("DOMAIN-SUFFIX", "tv.apple.com"),
+]
+
+# Overly broad non-Apple shared domains in upstream ACL4SSR Apple.list.
+APPLE_DIRECT_EXCLUDED = {
+    Rule("DOMAIN-SUFFIX", "akadns.net"),
+    Rule("DOMAIN-SUFFIX", "crashlytics.com"),
+}
+
+def apple_proxy_rules() -> list[Rule]:
+    return dedupe(APPLE_PROXY)
+
+def apple_direct_rules(upstream_apple: list[Rule], siri: list[Rule]) -> list[Rule]:
+    excluded = APPLE_DIRECT_EXCLUDED | set(APPLE_PROXY)
+    return sorted(rule for rule in dedupe(upstream_apple + siri) if rule not in excluded)
+
 def merged_ai_rules(ai: list[Rule], appleflow: list[Rule], google: list[Rule]) -> list[Rule]:
     dedicated = google + MICROSOFT_AI
     exact = {rule.value for rule in dedicated if rule.kind == "DOMAIN"}
@@ -162,7 +207,8 @@ def merged_ai_rules(ai: list[Rule], appleflow: list[Rule], google: list[Rule]) -
 
 def generate(root: Path, offline: bool = False, category: str = "all") -> dict[str, int]:
     groups = {
-        "appleflow": {"appleflow_siri", "appleflow_pcc", "appleflow_ai_ext"},
+        "appleflow": {"appleflow_siri", "appleflow_pcc", "appleflow_ai_ext", "apple"},
+        "apple": {"appleflow_siri", "apple"},
         "ads": set(ADS_SOURCES),
         "privacy": set(PRIVACY_SOURCES) | set(ADS_SOURCES),
         "ai": {"ai", "openai", "appleflow_pcc", "appleflow_ai_ext"},
@@ -182,6 +228,10 @@ def generate(root: Path, offline: bool = False, category: str = "all") -> dict[s
         fake_ip_values = [rule.value if rule.kind == "DOMAIN" else "+." + rule.value for rule in dedupe(fake_ip_domains)]
         fake_ip_values.append("+.push.apple.com")
         (generated / "fake-ip-filter.yaml").write_text("# Generated AppleFlow Fake-IP exclusions\nfake-ip-filter:\n" + "".join(f"  - {value}\n" for value in sorted(set(fake_ip_values))))
+    if category in ("all", "appleflow", "apple"):
+        siri = merge(sources, ["appleflow_siri"])
+        outputs["Apple-Proxy.yaml"] = apple_proxy_rules()
+        outputs["Apple-Direct.yaml"] = apple_direct_rules(sources["apple"], siri)
     if category in ("all", "ads"):
         ads = dedupe(merge(sources, ADS_SOURCES) + ADS_SUPPLEMENTAL)
         outputs["Ads-Reject.yaml"] = ads

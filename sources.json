@@ -12,6 +12,11 @@
     "url": "https://raw.githubusercontent.com/Kianuni/AppleFlow/main/rules/clash/Apple-AI-Ext.yaml",
     "category": "appleflow_ai"
   },
+  "apple": {
+    "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Apple.list",
+    "output": "Apple-Direct.yaml",
+    "category": "apple"
+  },
   "awavenue_ads": {
     "url": "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash-Classical-Only.Ads.yaml",
     "category": "ads",
