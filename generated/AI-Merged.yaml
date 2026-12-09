@@ -4,9 +4,6 @@ payload:
   - DOMAIN,api.together.xyz
   - DOMAIN,console.groq.com
   - DOMAIN,gspe1-ssl.ls.apple.com
-  - DOMAIN,mask-api.icloud.com
-  - DOMAIN,mask-h2.icloud.com
-  - DOMAIN,mask.icloud.com
   - DOMAIN,openai-api.arkoselabs.com
   - DOMAIN,ss-cleanup-proxy-prod.us-east-1m.app.apple.com
   - DOMAIN,us5.datadoghq.com

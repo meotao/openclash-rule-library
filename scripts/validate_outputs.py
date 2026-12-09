@@ -24,6 +24,11 @@ for name in expected:
         raise SystemExit(f"invalid generated rule file: {name}")
     if text.count("\n  - ") == 0:
         raise SystemExit(f"empty generated rule file: {name}")
+for name in ("AppleFlow-AI-Proxy.yaml", "AI-Merged.yaml"):
+    text = (root / "generated" / name).read_text()
+    for forbidden in ("mask.icloud.com", "mask-h2.icloud.com", "mask-api.icloud.com"):
+        if forbidden in text:
+            raise SystemExit(f"unexpected Private Relay entry {forbidden} in {name}")
 apple_direct = (root / "generated" / "Apple-Direct.yaml").read_text()
 for required in ("DOMAIN-SUFFIX,siri.apple.com", "DOMAIN-SUFFIX,guzzoni.apple.com", "DOMAIN-SUFFIX,cdn-apple.com"):
     if required not in apple_direct:
@@ -41,4 +46,7 @@ filter_text = (root / "generated" / "fake-ip-filter.yaml").read_text()
 for value in ("guzzoni.apple.com", "+.siri.apple.com", "gspe1-ssl.ls.apple.com"):
     if value not in filter_text:
         raise SystemExit(f"missing Fake-IP exclusion: {value}")
+for forbidden in ("mask.icloud.com", "mask-h2.icloud.com", "mask-api.icloud.com"):
+    if forbidden in filter_text:
+        raise SystemExit(f"unexpected Private Relay Fake-IP exclusion: {forbidden}")
 print("generated outputs valid")

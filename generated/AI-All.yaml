@@ -10,11 +10,15 @@ payload:
   - DOMAIN,copilot-proxy.githubusercontent.com
   - DOMAIN,fcmtoken.googleapis.com
   - DOMAIN,gemini.google.com
+  - DOMAIN,geminiweb-pa.clients.google.com
+  - DOMAIN,geminiweb-pa.clients6.google.com
   - DOMAIN,generativelanguage.googleapis.com
+  - DOMAIN,notebooklm-pa.googleapis.com
   - DOMAIN,notebooklm.google.com
   - DOMAIN,sydney.bing.com
   - DOMAIN,us5.datadoghq.com
   - DOMAIN-KEYWORD,anthropic
+  - DOMAIN-KEYWORD,antigravity
   - DOMAIN-KEYWORD,browser-intake
   - DOMAIN-KEYWORD,claude
   - DOMAIN-KEYWORD,openai
@@ -40,6 +44,7 @@ payload:
   - DOMAIN-SUFFIX,gemini.google.com
   - DOMAIN-SUFFIX,grazie.ai
   - DOMAIN-SUFFIX,grazie.aws.intellij.net
+  - DOMAIN-SUFFIX,grok.com
   - DOMAIN-SUFFIX,growthbook.io
   - DOMAIN-SUFFIX,hcaptcha.com
   - DOMAIN-SUFFIX,identrust.com

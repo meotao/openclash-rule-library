@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from rules import Rule, apple_direct_rules, apple_proxy_rules, dedupe, google_domain_rules, google_ip_rules, merged_ai_rules, parse_rules, subtract
+from rules import Rule, apple_ai_rules, apple_direct_rules, apple_proxy_rules, dedupe, google_domain_rules, google_ip_rules, merged_ai_rules, parse_rules, subtract
 
 class RuleTests(unittest.TestCase):
     def test_parse_and_dedupe_preserve_semantics(self):
@@ -29,11 +29,15 @@ IP-CIDR,34.8.0.0/16,no-resolve
 DOMAIN-SUFFIX,openaiapi-site.azureedge.net
 DOMAIN-SUFFIX,chatgpt.com
 """)
-        appleflow = parse_rules("DOMAIN,mask.icloud.com\nDOMAIN-SUFFIX,chatgpt.com\nDOMAIN-SUFFIX,exact.example\n")
-        self.assertEqual(merged_ai_rules(ai, appleflow, google), parse_rules("""DOMAIN,mask.icloud.com
+        appleflow = parse_rules("DOMAIN,mask.icloud.com\nDOMAIN,mask-api.icloud.com\nDOMAIN,gspe1-ssl.ls.apple.com\nDOMAIN-SUFFIX,chatgpt.com\nDOMAIN-SUFFIX,exact.example\n")
+        self.assertEqual(merged_ai_rules(ai, appleflow, google), parse_rules("""DOMAIN,gspe1-ssl.ls.apple.com
 DOMAIN-SUFFIX,chatgpt.com
 DOMAIN-SUFFIX,exact.example
 DOMAIN-SUFFIX,openaiapi-site.azureedge.net
+"""))
+        self.assertEqual(apple_ai_rules(appleflow), parse_rules("""DOMAIN,gspe1-ssl.ls.apple.com
+DOMAIN-SUFFIX,chatgpt.com
+DOMAIN-SUFFIX,exact.example
 """))
 
     def test_google_ips_exclude_cloud_for_both_families(self):

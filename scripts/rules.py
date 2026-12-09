@@ -145,6 +145,14 @@ MICROSOFT_AI = [
     Rule("DOMAIN-SUFFIX", "openai.azure.com"),
 ]
 
+# iCloud Private Relay endpoints must not be routed through overseas AI proxies while
+# transparent gateways reject mask.icloud.com; otherwise iOS enters a retry loop.
+PRIVATE_RELAY_EXCLUDED = {
+    Rule("DOMAIN", "mask.icloud.com"),
+    Rule("DOMAIN", "mask-h2.icloud.com"),
+    Rule("DOMAIN", "mask-api.icloud.com"),
+}
+
 # Low-bandwidth Apple authentication, App Store sign-in/purchase APIs, and overseas
 # services routed via 🍎 苹果分流. Bulk download CDNs (iosapps/osxapps.itunes.apple.com,
 # aaplimg.com, cdn-apple.com, mzstatic.com) remain in 🍎 苹果直连.
@@ -183,6 +191,9 @@ APPLE_DIRECT_EXCLUDED = {
     Rule("DOMAIN-SUFFIX", "crashlytics.com"),
 }
 
+def apple_ai_rules(rules: list[Rule]) -> list[Rule]:
+    return sorted(rule for rule in dedupe(rules) if rule not in PRIVATE_RELAY_EXCLUDED)
+
 def apple_proxy_rules() -> list[Rule]:
     return dedupe(APPLE_PROXY)
 
@@ -194,7 +205,7 @@ def merged_ai_rules(ai: list[Rule], appleflow: list[Rule], google: list[Rule]) -
     dedicated = google + MICROSOFT_AI
     exact = {rule.value for rule in dedicated if rule.kind == "DOMAIN"}
     suffixes = {rule.value for rule in dedicated if rule.kind == "DOMAIN-SUFFIX"}
-    retired = {Rule("DOMAIN-KEYWORD", "antigravity"), Rule("IP-CIDR", "34.8.0.0/16", "no-resolve")}
+    retired = {Rule("DOMAIN-KEYWORD", "antigravity"), Rule("IP-CIDR", "34.8.0.0/16", "no-resolve")} | PRIVATE_RELAY_EXCLUDED
     return [
         rule for rule in dedupe(ai + appleflow)
         if rule not in retired
@@ -221,9 +232,9 @@ def generate(root: Path, offline: bool = False, category: str = "all") -> dict[s
     outputs: dict[str, list[Rule]] = {}
     if category in ("all", "appleflow"):
         siri = merge(sources, ["appleflow_siri"])
-        pcc = merge(sources, ["appleflow_pcc"])
+        pcc = apple_ai_rules(merge(sources, ["appleflow_pcc"]))
         outputs["AppleFlow-Siri-Direct.yaml"] = siri
-        outputs["AppleFlow-AI-Proxy.yaml"] = merge(sources, ["appleflow_pcc", "appleflow_ai_ext"])
+        outputs["AppleFlow-AI-Proxy.yaml"] = apple_ai_rules(merge(sources, ["appleflow_pcc", "appleflow_ai_ext"]))
         fake_ip_domains = [rule for rule in siri + pcc if rule.kind in {"DOMAIN", "DOMAIN-SUFFIX"}]
         fake_ip_values = [rule.value if rule.kind == "DOMAIN" else "+." + rule.value for rule in dedupe(fake_ip_domains)]
         fake_ip_values.append("+.push.apple.com")

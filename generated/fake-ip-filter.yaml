@@ -14,8 +14,5 @@ fake-ip-filter:
   - +.smoot.apple.com
   - dejavu.apple.com
   - gspe1-ssl.ls.apple.com
-  - mask-api.icloud.com
-  - mask-h2.icloud.com
-  - mask.icloud.com
   - sequoia.apple.com
   - ss-cleanup-proxy-prod.us-east-1m.app.apple.com

@@ -6,9 +6,6 @@ payload:
   - DOMAIN,generativelanguage.googleapis.com
   - DOMAIN,gspe1-ssl.ls.apple.com
   - DOMAIN,lens.google.com
-  - DOMAIN,mask-api.icloud.com
-  - DOMAIN,mask-h2.icloud.com
-  - DOMAIN,mask.icloud.com
   - DOMAIN,openai-api.arkoselabs.com
   - DOMAIN,proactivebackend-pa.googleapis.com
   - DOMAIN,robinfrontend-pa.googleapis.com
