@@ -2,6 +2,7 @@
 payload:
   - DOMAIN,aistudio.google.com
   - DOMAIN,alkalimakersuite-pa.clients6.google.com
+  - DOMAIN,api-siri-prod.apple.com
   - DOMAIN,gemini.gstatic.com
   - DOMAIN,generativelanguage.googleapis.com
   - DOMAIN,gspe1-ssl.ls.apple.com
