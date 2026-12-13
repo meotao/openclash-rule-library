@@ -3218,6 +3218,7 @@
 +.stanburns.actonservice.com
 +.stats.phoenix-widget.com
 +.stats.smartclip.net
++.stats.traffective.cloud
 +.stentel.actonservice.com
 +.stormwind.actonservice.com
 +.strategycompanion.actonservice.com
