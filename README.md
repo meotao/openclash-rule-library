@@ -11,7 +11,7 @@
 - 国外媒体：Telegram、国外媒体、Netflix、YouTube、Bahamut 合并。
 - 国内媒体：Bilibili、ChinaMedia、NetEaseMusic 合并。
 - 广告：AWAvenue + EasyList，输出 `Ads-Reject`。
-- 隐私：EasyPrivacy 独立输出 `Privacy-Trackers`。
+- 隐私：EasyPrivacy + MIUIPrivacy + PCDN 偷跑域名合并输出 `Privacy-Trackers`。
 - 通用 Microsoft 和 GFW 规则保留现有来源。Microsoft AI 的专项规则优先于两者和通用 AI。
 
 ## 本地构建

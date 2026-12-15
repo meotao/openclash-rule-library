@@ -45,6 +45,31 @@ ADS_SUPPLEMENTAL = [
     Rule("DOMAIN-SUFFIX", "rtbhouse.com"),
     Rule("DOMAIN-SUFFIX", "ctolabperfstats.com"),
 ]
+PRIVACY_PCDN_RULES = [
+    Rule("DOMAIN-SUFFIX", "apd-pcdnwxstat.teg.tencent-cloud.net"),
+    Rule("DOMAIN-SUFFIX", "apd-pcdnwxlogin.teg.tencent-cloud.net"),
+    Rule("DOMAIN-SUFFIX", "apd-pcdnwxnat.teg.tencent-cloud.net"),
+    Rule("DOMAIN-SUFFIX", "pcdn.teg.tencent-cloud.net"),
+    Rule("DOMAIN-SUFFIX", "pcdn.qq.com"),
+    Rule("DOMAIN-SUFFIX", "pcdn.video.qq.com"),
+    Rule("DOMAIN-SUFFIX", "p2pupdate.gamedl.qq.com"),
+    Rule("DOMAIN-SUFFIX", "puncher.dcdn.baidu.com"),
+    Rule("DOMAIN-SUFFIX", "puncher-ipv6.dcdn.baidu.com"),
+    Rule("DOMAIN-SUFFIX", "pcdn.iqiyi.com"),
+    Rule("DOMAIN-SUFFIX", "mcdn.bilivideo.cn"),
+    Rule("DOMAIN-SUFFIX", "pcdn.biliapi.net"),
+    Rule("DOMAIN-SUFFIX", "p2p.bilivideo.com"),
+    Rule("DOMAIN-SUFFIX", "szbdyd.com"),
+    Rule("DOMAIN-SUFFIX", "pcdn.yximgs.com"),
+    Rule("DOMAIN-SUFFIX", "xycdn.com"),
+    Rule("DOMAIN-SUFFIX", "onethingpcs.com"),
+    Rule("DOMAIN-SUFFIX", "p2p.huya.com"),
+    Rule("DOMAIN-SUFFIX", "pcdn.xmcdn.com"),
+    Rule("DOMAIN-SUFFIX", "pcdn.migudm.cn"),
+    Rule("DOMAIN-SUFFIX", "pcdn.youku.com"),
+    Rule("DOMAIN-SUFFIX", "pcdn.kugou.com"),
+    Rule("DOMAIN-SUFFIX", "pcdn.cloud.189.cn"),
+]
 
 def write_classical(path: Path, rules: list[Rule], header: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -251,7 +276,7 @@ def generate(root: Path, offline: bool = False, category: str = "all") -> dict[s
         (generated / "awavenue-cn-bypass.txt").write_text("\n".join(rule.line() for rule in avenue) + "\n")
     if category in ("all", "privacy"):
         ads = dedupe(merge(sources, ADS_SOURCES) + ADS_SUPPLEMENTAL)
-        privacy = subtract(merge(sources, PRIVACY_SOURCES), ads)
+        privacy = dedupe(subtract(merge(sources, PRIVACY_SOURCES), ads) + PRIVACY_PCDN_RULES)
         outputs["Privacy-Trackers.yaml"] = privacy
         write_domain_text(generated / "Privacy-Trackers.domains.txt", privacy)
     if category in ("all", "ai"):

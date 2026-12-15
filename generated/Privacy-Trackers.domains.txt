@@ -2325,6 +2325,9 @@
 +.antonsystems.actonservice.com
 +.apbspeakers.actonservice.com
 +.apcerpharma.actonservice.com
++.apd-pcdnwxlogin.teg.tencent-cloud.net
++.apd-pcdnwxnat.teg.tencent-cloud.net
++.apd-pcdnwxstat.teg.tencent-cloud.net
 +.apisensor.actonservice.com
 +.apllogistics.actonservice.com
 +.apm-rum.inf.miui.com
@@ -2853,6 +2856,7 @@
 +.mbox9e.offermatica.com
 +.mc.webvisor.com
 +.mc.webvisor.org
++.mcdn.bilivideo.cn
 +.mcw.actonservice.com
 +.mdfcrm.actonservice.com
 +.meanwellaustralia.actonservice.com
@@ -2937,6 +2941,7 @@
 +.onelinksmartscript.appsflyer.com
 +.onelinksmartscript.appsflyersdk.com
 +.onesourcebackground.actonservice.com
++.onethingpcs.com
 +.onlineis.actonservice.com
 +.onlinevacationcenter.actonservice.com
 +.opoffice.actonservice.com
@@ -2951,6 +2956,9 @@
 +.p.jmlp.app
 +.p.metrilo.com
 +.p.sa7eer.com
++.p2p.bilivideo.com
++.p2p.huya.com
++.p2pupdate.gamedl.qq.com
 +.pacstainless.actonservice.com
 +.page1solutions.actonservice.com
 +.paintersusainc.actonservice.com
@@ -2965,6 +2973,17 @@
 +.paydashboard.actonservice.com
 +.paynewest.actonservice.com
 +.pccipieces.actonservice.com
++.pcdn.biliapi.net
++.pcdn.cloud.189.cn
++.pcdn.iqiyi.com
++.pcdn.kugou.com
++.pcdn.migudm.cn
++.pcdn.qq.com
++.pcdn.teg.tencent-cloud.net
++.pcdn.video.qq.com
++.pcdn.xmcdn.com
++.pcdn.youku.com
++.pcdn.yximgs.com
 +.peoplehr.actonservice.com
 +.performantcorp.actonservice.com
 +.permission.au.actonservice.com
@@ -3002,6 +3021,8 @@
 +.pt.ispot.tv
 +.ptw-i.actonservice.com
 +.publicschoolworks.actonservice.com
++.puncher-ipv6.dcdn.baidu.com
++.puncher.dcdn.baidu.com
 +.purpletalk.actonservice.com
 +.pushspring.actonservice.com
 +.pv-track.pxtrkapp.com
@@ -3231,6 +3252,7 @@
 +.synbiobeta.actonservice.com
 +.sync.adap.tv
 +.systancia-scp.actonservice.com
++.szbdyd.com
 +.t.360playvid.info
 +.t.a3cloud.net
 +.t.adx.opera.com
@@ -3582,6 +3604,7 @@
 +.xait.actonservice.com
 +.xmetrics.camsoda.com
 +.xseedwealth.actonservice.com
++.xycdn.com
 +.yoi05.youthorganizing.net.jumia.ci
 +.yourbrandlive.actonservice.com
 +.yourerc.actonservice.com

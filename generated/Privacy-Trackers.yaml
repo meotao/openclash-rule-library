@@ -2351,6 +2351,9 @@ payload:
   - DOMAIN-SUFFIX,antonsystems.actonservice.com
   - DOMAIN-SUFFIX,apbspeakers.actonservice.com
   - DOMAIN-SUFFIX,apcerpharma.actonservice.com
+  - DOMAIN-SUFFIX,apd-pcdnwxlogin.teg.tencent-cloud.net
+  - DOMAIN-SUFFIX,apd-pcdnwxnat.teg.tencent-cloud.net
+  - DOMAIN-SUFFIX,apd-pcdnwxstat.teg.tencent-cloud.net
   - DOMAIN-SUFFIX,apisensor.actonservice.com
   - DOMAIN-SUFFIX,apllogistics.actonservice.com
   - DOMAIN-SUFFIX,apm-rum.inf.miui.com
@@ -2879,6 +2882,7 @@ payload:
   - DOMAIN-SUFFIX,mbox9e.offermatica.com
   - DOMAIN-SUFFIX,mc.webvisor.com
   - DOMAIN-SUFFIX,mc.webvisor.org
+  - DOMAIN-SUFFIX,mcdn.bilivideo.cn
   - DOMAIN-SUFFIX,mcw.actonservice.com
   - DOMAIN-SUFFIX,mdfcrm.actonservice.com
   - DOMAIN-SUFFIX,meanwellaustralia.actonservice.com
@@ -2963,6 +2967,7 @@ payload:
   - DOMAIN-SUFFIX,onelinksmartscript.appsflyer.com
   - DOMAIN-SUFFIX,onelinksmartscript.appsflyersdk.com
   - DOMAIN-SUFFIX,onesourcebackground.actonservice.com
+  - DOMAIN-SUFFIX,onethingpcs.com
   - DOMAIN-SUFFIX,onlineis.actonservice.com
   - DOMAIN-SUFFIX,onlinevacationcenter.actonservice.com
   - DOMAIN-SUFFIX,opoffice.actonservice.com
@@ -2977,6 +2982,9 @@ payload:
   - DOMAIN-SUFFIX,p.jmlp.app
   - DOMAIN-SUFFIX,p.metrilo.com
   - DOMAIN-SUFFIX,p.sa7eer.com
+  - DOMAIN-SUFFIX,p2p.bilivideo.com
+  - DOMAIN-SUFFIX,p2p.huya.com
+  - DOMAIN-SUFFIX,p2pupdate.gamedl.qq.com
   - DOMAIN-SUFFIX,pacstainless.actonservice.com
   - DOMAIN-SUFFIX,page1solutions.actonservice.com
   - DOMAIN-SUFFIX,paintersusainc.actonservice.com
@@ -2991,6 +2999,17 @@ payload:
   - DOMAIN-SUFFIX,paydashboard.actonservice.com
   - DOMAIN-SUFFIX,paynewest.actonservice.com
   - DOMAIN-SUFFIX,pccipieces.actonservice.com
+  - DOMAIN-SUFFIX,pcdn.biliapi.net
+  - DOMAIN-SUFFIX,pcdn.cloud.189.cn
+  - DOMAIN-SUFFIX,pcdn.iqiyi.com
+  - DOMAIN-SUFFIX,pcdn.kugou.com
+  - DOMAIN-SUFFIX,pcdn.migudm.cn
+  - DOMAIN-SUFFIX,pcdn.qq.com
+  - DOMAIN-SUFFIX,pcdn.teg.tencent-cloud.net
+  - DOMAIN-SUFFIX,pcdn.video.qq.com
+  - DOMAIN-SUFFIX,pcdn.xmcdn.com
+  - DOMAIN-SUFFIX,pcdn.youku.com
+  - DOMAIN-SUFFIX,pcdn.yximgs.com
   - DOMAIN-SUFFIX,peoplehr.actonservice.com
   - DOMAIN-SUFFIX,performantcorp.actonservice.com
   - DOMAIN-SUFFIX,permission.au.actonservice.com
@@ -3028,6 +3047,8 @@ payload:
   - DOMAIN-SUFFIX,pt.ispot.tv
   - DOMAIN-SUFFIX,ptw-i.actonservice.com
   - DOMAIN-SUFFIX,publicschoolworks.actonservice.com
+  - DOMAIN-SUFFIX,puncher-ipv6.dcdn.baidu.com
+  - DOMAIN-SUFFIX,puncher.dcdn.baidu.com
   - DOMAIN-SUFFIX,purpletalk.actonservice.com
   - DOMAIN-SUFFIX,pushspring.actonservice.com
   - DOMAIN-SUFFIX,pv-track.pxtrkapp.com
@@ -3257,6 +3278,7 @@ payload:
   - DOMAIN-SUFFIX,synbiobeta.actonservice.com
   - DOMAIN-SUFFIX,sync.adap.tv
   - DOMAIN-SUFFIX,systancia-scp.actonservice.com
+  - DOMAIN-SUFFIX,szbdyd.com
   - DOMAIN-SUFFIX,t.360playvid.info
   - DOMAIN-SUFFIX,t.a3cloud.net
   - DOMAIN-SUFFIX,t.adx.opera.com
@@ -3608,6 +3630,7 @@ payload:
   - DOMAIN-SUFFIX,xait.actonservice.com
   - DOMAIN-SUFFIX,xmetrics.camsoda.com
   - DOMAIN-SUFFIX,xseedwealth.actonservice.com
+  - DOMAIN-SUFFIX,xycdn.com
   - DOMAIN-SUFFIX,yoi05.youthorganizing.net.jumia.ci
   - DOMAIN-SUFFIX,yourbrandlive.actonservice.com
   - DOMAIN-SUFFIX,yourerc.actonservice.com

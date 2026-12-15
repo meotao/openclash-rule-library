@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from rules import Rule, apple_ai_rules, apple_direct_rules, apple_proxy_rules, dedupe, google_domain_rules, google_ip_rules, merged_ai_rules, parse_rules, subtract
+from rules import PRIVACY_PCDN_RULES, Rule, apple_ai_rules, apple_direct_rules, apple_proxy_rules, dedupe, google_domain_rules, google_ip_rules, merged_ai_rules, parse_rules, subtract
 
 class RuleTests(unittest.TestCase):
     def test_parse_and_dedupe_preserve_semantics(self):
@@ -72,6 +72,23 @@ DOMAIN-SUFFIX,guzzoni.apple.com
         self.assertNotIn(Rule("DOMAIN-SUFFIX", "crashlytics.com"), direct)
         self.assertNotIn(Rule("DOMAIN-SUFFIX", "appstore.com"), direct)
         self.assertNotIn(Rule("DOMAIN-SUFFIX", "apple.news"), direct)
+
+    def test_privacy_pcdn_rules_are_curated_domain_suffixes(self):
+        self.assertGreaterEqual(len(PRIVACY_PCDN_RULES), 20)
+        self.assertEqual(len(PRIVACY_PCDN_RULES), len(set(PRIVACY_PCDN_RULES)))
+        for rule in PRIVACY_PCDN_RULES:
+            self.assertEqual(rule.kind, "DOMAIN-SUFFIX")
+            self.assertTrue(rule.value and "." in rule.value)
+        values = {rule.value for rule in PRIVACY_PCDN_RULES}
+        for required in (
+            "apd-pcdnwxstat.teg.tencent-cloud.net",
+            "puncher-ipv6.dcdn.baidu.com",
+            "mcdn.bilivideo.cn",
+            "xycdn.com",
+            "onethingpcs.com",
+        ):
+            self.assertIn(required, values)
+
 
 if __name__ == "__main__":
     unittest.main()

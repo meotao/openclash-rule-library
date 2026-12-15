@@ -49,4 +49,17 @@ for value in ("guzzoni.apple.com", "+.siri.apple.com", "gspe1-ssl.ls.apple.com")
 for forbidden in ("mask.icloud.com", "mask-h2.icloud.com", "mask-api.icloud.com"):
     if forbidden in filter_text:
         raise SystemExit(f"unexpected Private Relay Fake-IP exclusion: {forbidden}")
+privacy_yaml = (root / "generated" / "Privacy-Trackers.yaml").read_text()
+privacy_domains = (root / "generated" / "Privacy-Trackers.domains.txt").read_text()
+for required in (
+    "apd-pcdnwxstat.teg.tencent-cloud.net",
+    "puncher-ipv6.dcdn.baidu.com",
+    "mcdn.bilivideo.cn",
+    "xycdn.com",
+    "onethingpcs.com",
+):
+    if f"DOMAIN-SUFFIX,{required}" not in privacy_yaml:
+        raise SystemExit(f"missing required PCDN entry in Privacy-Trackers.yaml: {required}")
+    if f"+.{required}" not in privacy_domains:
+        raise SystemExit(f"missing required PCDN entry in Privacy-Trackers.domains.txt: {required}")
 print("generated outputs valid")
