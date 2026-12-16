@@ -12,6 +12,7 @@
 - 国内媒体：Bilibili、ChinaMedia、NetEaseMusic 合并。
 - 广告：AWAvenue + EasyList，输出 `Ads-Reject`。
 - 隐私：EasyPrivacy + MIUIPrivacy + PCDN 偷跑域名合并输出 `Privacy-Trackers`。
+- 系统防护（HTTPDNS / PCDN）：独立维护分类 `protection`，输出 `HTTPDNS-Reject.yaml`、`PCDN-Reject.yaml` 与供 OpenSurge 外部加载/热更新的 `Protection-Lists.json`。
 - 通用 Microsoft 和 GFW 规则保留现有来源。Microsoft AI 的专项规则优先于两者和通用 AI。
 
 ## 本地构建
@@ -28,6 +29,7 @@ python3 -m unittest discover -s tests -v
 python3 scripts/build_rules.py --category appleflow
 python3 scripts/build_rules.py --category ads
 python3 scripts/build_rules.py --category privacy
+python3 scripts/build_rules.py --category protection
 python3 scripts/build_rules.py --category ai
 python3 scripts/build_rules.py --category media
 ```

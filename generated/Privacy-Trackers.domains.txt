@@ -2520,6 +2520,7 @@
 +.crawford-industries.actonservice.com
 +.creationagency.actonservice.com
 +.creatives.sunmedia.tv
++.creport-start.play.aiseet.atianqi.com
 +.crmonline.actonservice.com
 +.crs.actonservice.com
 +.cs.media.net
@@ -2564,6 +2565,7 @@
 +.dolphin.deliver.ifeng.com
 +.dotvox.actonservice.com
 +.downtownit.actonservice.com
++.dp3.play.aiseet.atianqi.com
 +.dppublishinginc.actonservice.com
 +.dptkdh.joinhoney.com
 +.dqs.actonservice.com
@@ -2712,6 +2714,7 @@
 +.horizononline.actonservice.com
 +.hronboard.actonservice.com
 +.hrs.actonservice.com
++.htrace.play.aiseet.atianqi.com
 +.hu.sharpmarketing.eu
 +.hunterindustries.actonservice.com
 +.huseby.actonservice.com
@@ -2840,6 +2843,7 @@
 +.marketing.net.home24.at
 +.marketing.net.home24.be
 +.marketing.net.home24.de
++.marketing.net.home24.nl
 +.marketing.net.jumia.co.ke
 +.marketing.net.jumia.ma
 +.marketing.tr.netsalesmedia.pl
@@ -2913,6 +2917,8 @@
 +.nedasco.actonservice.com
 +.neosllc.actonservice.com
 +.netinsight.actonservice.com
++.new-otheve.play.aiseet.atianqi.com
++.new-othstr.play.aiseet.atianqi.com
 +.ngs.actonservice.com
 +.nordics.sharpmarketing.eu
 +.northplains.actonservice.com
@@ -3021,6 +3027,7 @@
 +.pt.ispot.tv
 +.ptw-i.actonservice.com
 +.publicschoolworks.actonservice.com
++.punch-p2p.play.aiseet.atianqi.com
 +.puncher-ipv6.dcdn.baidu.com
 +.puncher.dcdn.baidu.com
 +.purpletalk.actonservice.com
@@ -3102,6 +3109,7 @@
 +.scontent.fpbc1-2.fna.fbcdn.net.iberostar.com
 +.scontent.xx.fbcdn.net.iberostar.com
 +.scorebuddy.actonservice.com
++.sdk-e.play.aiseet.atianqi.com
 +.sdk.appsflyer.com
 +.sealingdev.actonservice.com
 +.seamarketny.actonservice.com
@@ -3118,6 +3126,8 @@
 +.sffirecu.actonservice.com
 +.sgali-mcs.byteoversea.com
 +.shelbypublishing.actonservice.com
++.signal.api.mgtv.com
++.signal2.api.mgtv.com
 +.simetra.tracking.ringieraxelspringer.tech
 +.simscale.actonservice.com
 +.singleplatform.actonservice.com
@@ -3244,6 +3254,7 @@
 +.stormwind.actonservice.com
 +.strategycompanion.actonservice.com
 +.studentadvantage.actonservice.com
++.stun.play.aiseet.atianqi.com
 +.sugabyte.actonservice.com
 +.superiorgroup.actonservice.com
 +.swim2000.actonservice.com

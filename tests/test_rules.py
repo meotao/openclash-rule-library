@@ -74,7 +74,7 @@ DOMAIN-SUFFIX,guzzoni.apple.com
         self.assertNotIn(Rule("DOMAIN-SUFFIX", "apple.news"), direct)
 
     def test_privacy_pcdn_rules_are_curated_domain_suffixes(self):
-        self.assertGreaterEqual(len(PRIVACY_PCDN_RULES), 20)
+        self.assertGreaterEqual(len(PRIVACY_PCDN_RULES), 27)
         self.assertEqual(len(PRIVACY_PCDN_RULES), len(set(PRIVACY_PCDN_RULES)))
         for rule in PRIVACY_PCDN_RULES:
             self.assertEqual(rule.kind, "DOMAIN-SUFFIX")
@@ -86,15 +86,65 @@ DOMAIN-SUFFIX,guzzoni.apple.com
             "mcdn.bilivideo.cn",
             "xycdn.com",
             "onethingpcs.com",
+            "stun.play.aiseet.atianqi.com",
+            "punch-p2p.play.aiseet.atianqi.com",
+            "signal.api.mgtv.com",
+            "signal2.api.mgtv.com",
         ):
             self.assertIn(required, values)
 
-    def test_ads_tv_whitelist_and_httpdns_supplemental(self):
-        from scripts.rules import ADS_EXCLUDED_DOMAINS, ADS_SUPPLEMENTAL, Rule, filter_excluded_domains
+    def test_ads_tv_whitelist_and_ott_supplemental(self):
+        from rules import ADS_EXCLUDED_DOMAINS, ADS_SUPPLEMENTAL, PRIVACY_TV_TELEMETRY_RULES, filter_excluded_domains
 
         supp = {rule.value for rule in ADS_SUPPLEMENTAL}
-        self.assertIn("httpdns.bz.mgtv.com", supp)
-        self.assertIn("hasten.qilindianji.com", supp)
+        for required_ad in (
+            "httpdns.bz.mgtv.com",
+            "hasten.qilindianji.com",
+            "lives.l.aiseet.atianqi.com",
+            "livep.l.aiseet.atianqi.com",
+            "xsgdt.play.aiseet.atianqi.com",
+            "rpt-gdt.play.aiseet.atianqi.com",
+            "p-l.play.aiseet.atianqi.com",
+            "news-l.play.aiseet.atianqi.com",
+            "vgdt.gtimg.cn",
+            "t.in-neo.cn",
+        ):
+            self.assertIn(required_ad, supp)
+
+        telem = {rule.value for rule in PRIVACY_TV_TELEMETRY_RULES}
+        self.assertEqual(len(PRIVACY_TV_TELEMETRY_RULES), len(telem))
+        for required_telem in (
+            "sdk-e.play.aiseet.atianqi.com",
+            "htrace.play.aiseet.atianqi.com",
+            "dp3.play.aiseet.atianqi.com",
+            "new-otheve.play.aiseet.atianqi.com",
+            "new-othstr.play.aiseet.atianqi.com",
+            "creport-start.play.aiseet.atianqi.com",
+        ):
+            self.assertIn(required_telem, telem)
+
+        # None of the supplemental ad/PCDN/telemetry rules may match protected OTT playback/business domains
+        protected_business = (
+            "policy.video.ptqy.gitv.tv",
+            "static-s.iqiyi.com",
+            "cache.video.ptqy.gitv.tv",
+            "data.video.ptqy.gitv.tv",
+            "inott.bz.mgtv.com",
+            "ott.bz.mgtv.com",
+            "tv.aiseet.atianqi.com",
+            "vv.play.aiseet.atianqi.com",
+            "ltsyd.qq.com",
+            "tivimate.b4a.io",
+            "dl-tclapp.appstorehuan.com",
+        )
+        all_custom = ADS_SUPPLEMENTAL + PRIVACY_PCDN_RULES + PRIVACY_TV_TELEMETRY_RULES
+        for host in protected_business:
+            for rule in all_custom:
+                self.assertFalse(
+                    host == rule.value or host.endswith("." + rule.value),
+                    f"custom rule {rule.value} must not match protected host {host}",
+                )
+
         sample = [
             Rule("DOMAIN-SUFFIX", "policy.video.ptqy.gitv.tv"),
             Rule("DOMAIN", "static-s.iqiyi.com"),
@@ -102,6 +152,85 @@ DOMAIN-SUFFIX,guzzoni.apple.com
         ]
         kept = filter_excluded_domains(sample, ADS_EXCLUDED_DOMAINS)
         self.assertEqual(kept, [Rule("DOMAIN-SUFFIX", "da.mgtv.com")])
+
+    def test_validate_outputs_rejects_parent_suffix_and_prefix_mismatch(self):
+        from validate_outputs import check_ruleset_outputs
+
+        req = [Rule("DOMAIN-SUFFIX", "vgdt.gtimg.cn")]
+        excl = {"static-s.iqiyi.com", "policy.video.ptqy.gitv.tv"}
+        ok_yaml = "# Generated\npayload:\n  - DOMAIN-SUFFIX,vgdt.gtimg.cn\n"
+        ok_dom = "+.vgdt.gtimg.cn\n"
+        check_ruleset_outputs("Ads-Reject", ok_yaml, ok_dom, req, excl)
+
+        # Parent suffix in YAML covering excluded domain must fail
+        with self.assertRaises(SystemExit):
+            check_ruleset_outputs("Ads-Reject", ok_yaml + "  - DOMAIN-SUFFIX,iqiyi.com\n", ok_dom, req, excl)
+        # Parent suffix in domains.txt covering excluded domain must fail
+        with self.assertRaises(SystemExit):
+            check_ruleset_outputs("Ads-Reject", ok_yaml, ok_dom + "+.iqiyi.com\n", req, excl)
+        # Prefix-colliding longer domain in YAML must not satisfy exact required rule
+        bad_prefix_yaml = "# Generated\npayload:\n  - DOMAIN-SUFFIX,vgdt.gtimg.cn.invalid\n"
+        with self.assertRaises(SystemExit):
+            check_ruleset_outputs("Ads-Reject", bad_prefix_yaml, ok_dom, req, excl)
+
+    def test_protection_category_generates_httpdns_pcdn_and_json(self):
+        from rules import HTTPDNS_DOMAINS, HTTPDNS_IPV4_CIDRS, build_protection_lists_doc, generate
+
+        doc = build_protection_lists_doc()
+        self.assertEqual(doc["version"], 1)
+        self.assertEqual(set(doc["httpdns"]["domains"]), set(HTTPDNS_DOMAINS))
+        self.assertEqual(set(doc["httpdns"]["ipv4_cidrs"]), set(HTTPDNS_IPV4_CIDRS))
+        self.assertIn("101.42.123.128/32", doc["httpdns"]["ipv4_cidrs"])
+        self.assertIn("101.42.126.197/32", doc["httpdns"]["ipv4_cidrs"])
+        self.assertIn("stun.play.aiseet.atianqi.com", doc["pcdn"]["domains"])
+        self.assertIn("signal.api.mgtv.com", doc["pcdn"]["domains"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "sources.json").write_text("{}\n")
+            counts = generate(root, offline=True, category="protection")
+            self.assertEqual(counts["HTTPDNS-Reject.yaml"], len(HTTPDNS_DOMAINS) + len(HTTPDNS_IPV4_CIDRS))
+            self.assertEqual(counts["PCDN-Reject.yaml"], len(PRIVACY_PCDN_RULES))
+            parsed_json = json.loads((root / "generated" / "Protection-Lists.json").read_text())
+            self.assertEqual(parsed_json, doc)
+            httpdns_text = (root / "generated" / "HTTPDNS-Reject.yaml").read_text()
+            self.assertIn("  - IP-CIDR,101.42.123.128/32,no-resolve\n", httpdns_text)
+            self.assertIn("  - DOMAIN-SUFFIX,httpdns.bz.mgtv.com\n", httpdns_text)
+            pcdn_text = (root / "generated" / "PCDN-Reject.yaml").read_text()
+            self.assertIn("  - DOMAIN-SUFFIX,stun.play.aiseet.atianqi.com\n", pcdn_text)
+
+    def test_protection_validation_rejects_overlapping_nonpublic_cidrs_and_bad_docs(self):
+        from rules import validate_protection_lists_doc
+
+        # Valid: httpdns with domains and empty ipv4_cidrs=[]
+        ok = validate_protection_lists_doc({"version": 1, "httpdns": {"domains": ["httpdns.bz.mgtv.com"], "ipv4_cidrs": []}})
+        self.assertEqual(ok["httpdns"]["ipv4_cidrs"], [])
+
+        bad_docs = [
+            {"httpdns": {"domains": ["a.example"], "ipv4_cidrs": []}},
+            {"version": 1.0, "httpdns": {"domains": ["a.example"], "ipv4_cidrs": []}},
+            {"version": True, "httpdns": {"domains": ["a.example"], "ipv4_cidrs": []}},
+            {"version": 2, "httpdns": {"domains": ["a.example"], "ipv4_cidrs": []}},
+            {"version": 1, "unknown": 1, "httpdns": {"domains": ["a.example"], "ipv4_cidrs": []}},
+            {"version": 1, "httpdns": {}},
+            {"version": 1, "httpdns": None},
+            {"version": 1, "httpdns": {"domains": None, "ipv4_cidrs": []}},
+            {"version": 1, "pcdn": {"domains": []}},
+            {"version": 1, "pcdn": {"domains": None}},
+            {"version": 1, "httpdns": {"domains": ["bad,REJECT"], "ipv4_cidrs": []}},
+            {"version": 1, "httpdns": {"domains": [], "ipv4_cidrs": ["8.8.8.8"]}},
+            {"version": 1, "httpdns": {"domains": [], "ipv4_cidrs": ["8.8.8.0/255.255.255.0"]}},
+            {"version": 1, "httpdns": {"domains": [], "ipv4_cidrs": ["8.8.8.0/024"]}},
+            {"version": 1, "httpdns": {"domains": [], "ipv4_cidrs": ["08.8.8.0/24"]}},
+            {"version": 1, "httpdns": {"domains": [], "ipv4_cidrs": ["224.0.0.0/8"]}},
+            {"version": 1, "httpdns": {"domains": [], "ipv4_cidrs": ["100.0.0.0/8"]}},
+            {"version": 1, "httpdns": {"domains": [], "ipv4_cidrs": ["192.0.0.0/8"]}},
+            {"version": 1, "httpdns": {"domains": [], "ipv4_cidrs": ["101.42.123.128/24"]}},
+            {"version": 1, "pcdn": {"domains": [f"d{i}.example.com" for i in range(2049)]}},
+        ]
+        for bad in bad_docs:
+            with self.assertRaises(ValueError, msg=f"must reject {bad!r}"):
+                validate_protection_lists_doc(bad)
 
 
 if __name__ == "__main__":

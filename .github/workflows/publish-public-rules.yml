@@ -42,6 +42,9 @@ jobs:
           cp generated/Ads-Reject.mrs public-rules/package/config/
           cp generated/Privacy-Trackers.yaml public-rules/package/config/
           cp generated/Privacy-Trackers.mrs public-rules/package/config/
+          cp generated/HTTPDNS-Reject.yaml public-rules/package/config/
+          cp generated/PCDN-Reject.yaml public-rules/package/config/
+          cp generated/Protection-Lists.json public-rules/package/config/
           cp generated/AI-All.yaml public-rules/package/config/
           cp generated/AI-Merged.yaml public-rules/package/config/
           cp generated/Google-Domains.yaml public-rules/package/config/

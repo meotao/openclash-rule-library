@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "httpdns": {
+    "domains": [
+      "doh.ptqy.gitv.tv",
+      "httpdns-api.aliyuncs.com",
+      "httpdns-sc.aliyuncs.com",
+      "httpdns.alicdn.com",
+      "httpdns.aliyuncs.com",
+      "httpdns.baidubce.com",
+      "httpdns.biliapi.net",
+      "httpdns.bilivideo.com",
+      "httpdns.bz.mgtv.com",
+      "httpdns.danuoyi.tbcache.com",
+      "httpdns.kwd.inkuai.com",
+      "httpdns.meituan.com",
+      "httpdns.music.163.com",
+      "httpdns.n.netease.com",
+      "httpdns.push.oppomobile.com",
+      "httpdns.volcengineapi.com"
+    ],
+    "ipv4_cidrs": [
+      "101.42.123.128/32",
+      "101.42.126.197/32",
+      "119.29.29.98/32",
+      "119.29.29.99/32",
+      "180.76.76.200/32",
+      "203.107.1.0/24"
+    ]
+  },
+  "pcdn": {
+    "domains": [
+      "apd-pcdnwxlogin.teg.tencent-cloud.net",
+      "apd-pcdnwxnat.teg.tencent-cloud.net",
+      "apd-pcdnwxstat.teg.tencent-cloud.net",
+      "mcdn.bilivideo.cn",
+      "onethingpcs.com",
+      "p2p.bilivideo.com",
+      "p2p.huya.com",
+      "p2pupdate.gamedl.qq.com",
+      "pcdn.biliapi.net",
+      "pcdn.cloud.189.cn",
+      "pcdn.iqiyi.com",
+      "pcdn.kugou.com",
+      "pcdn.migudm.cn",
+      "pcdn.qq.com",
+      "pcdn.teg.tencent-cloud.net",
+      "pcdn.video.qq.com",
+      "pcdn.xmcdn.com",
+      "pcdn.youku.com",
+      "pcdn.yximgs.com",
+      "punch-p2p.play.aiseet.atianqi.com",
+      "puncher-ipv6.dcdn.baidu.com",
+      "puncher.dcdn.baidu.com",
+      "signal.api.mgtv.com",
+      "signal2.api.mgtv.com",
+      "stun.play.aiseet.atianqi.com",
+      "szbdyd.com",
+      "xycdn.com"
+    ]
+  }
+}

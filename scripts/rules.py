@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from ipaddress import collapse_addresses, ip_network
+from ipaddress import IPv4Network, collapse_addresses, ip_network
 from pathlib import Path
 import json
 import re
@@ -44,9 +44,17 @@ ADS_SUPPLEMENTAL = [
     Rule("DOMAIN-SUFFIX", "vidoomy.com"),
     Rule("DOMAIN-SUFFIX", "rtbhouse.com"),
     Rule("DOMAIN-SUFFIX", "ctolabperfstats.com"),
-    # TV HTTPDNS / ad endpoints confirmed via 192.168.88.175 ADB capture
+    # TV HTTPDNS / OTT ad endpoints confirmed via 192.168.88.175 ADB capture
     Rule("DOMAIN-SUFFIX", "httpdns.bz.mgtv.com"),
     Rule("DOMAIN-SUFFIX", "hasten.qilindianji.com"),
+    Rule("DOMAIN-SUFFIX", "lives.l.aiseet.atianqi.com"),
+    Rule("DOMAIN-SUFFIX", "livep.l.aiseet.atianqi.com"),
+    Rule("DOMAIN-SUFFIX", "xsgdt.play.aiseet.atianqi.com"),
+    Rule("DOMAIN-SUFFIX", "rpt-gdt.play.aiseet.atianqi.com"),
+    Rule("DOMAIN-SUFFIX", "p-l.play.aiseet.atianqi.com"),
+    Rule("DOMAIN-SUFFIX", "news-l.play.aiseet.atianqi.com"),
+    Rule("DOMAIN-SUFFIX", "vgdt.gtimg.cn"),
+    Rule("DOMAIN-SUFFIX", "t.in-neo.cn"),
 ]
 ADS_EXCLUDED_DOMAINS = {
     # Domestic TV streaming business/static endpoints falsely blocked by merged adlists
@@ -90,6 +98,179 @@ PRIVACY_PCDN_RULES = [
     Rule("DOMAIN-SUFFIX", "pcdn.youku.com"),
     Rule("DOMAIN-SUFFIX", "pcdn.kugou.com"),
     Rule("DOMAIN-SUFFIX", "pcdn.cloud.189.cn"),
+    # OTT TV PCDN NAT-puncher & signaling domains confirmed via 192.168.88.175 ADB capture
+    Rule("DOMAIN-SUFFIX", "stun.play.aiseet.atianqi.com"),
+    Rule("DOMAIN-SUFFIX", "punch-p2p.play.aiseet.atianqi.com"),
+    Rule("DOMAIN-SUFFIX", "signal.api.mgtv.com"),
+    Rule("DOMAIN-SUFFIX", "signal2.api.mgtv.com"),
+]
+
+# Curated low-false-positive App HTTPDNS domains & dedicated IPv4 endpoints
+# (independently maintained & published as HTTPDNS-Reject.yaml + Protection-Lists.json
+# so OpenSurge routers can hot-update bare HTTPDNS IPs without binary recompilation).
+HTTPDNS_DOMAINS = [
+    "httpdns.bz.mgtv.com",
+    "httpdns.aliyuncs.com",
+    "httpdns-api.aliyuncs.com",
+    "httpdns-sc.aliyuncs.com",
+    "httpdns.alicdn.com",
+    "httpdns.danuoyi.tbcache.com",
+    "httpdns.baidubce.com",
+    "httpdns.bilivideo.com",
+    "httpdns.biliapi.net",
+    "httpdns.n.netease.com",
+    "httpdns.music.163.com",
+    "doh.ptqy.gitv.tv",
+    "httpdns.meituan.com",
+    "httpdns.kwd.inkuai.com",
+    "httpdns.volcengineapi.com",
+    "httpdns.push.oppomobile.com",
+]
+
+HTTPDNS_IPV4_CIDRS = [
+    "203.107.1.0/24",
+    "119.29.29.98/32",
+    "119.29.29.99/32",
+    "180.76.76.200/32",
+    "101.42.123.128/32",
+    "101.42.126.197/32",
+]
+
+HTTPDNS_RULES = [
+    *[Rule("DOMAIN-SUFFIX", domain) for domain in HTTPDNS_DOMAINS],
+    *[Rule("IP-CIDR", cidr, "no-resolve") for cidr in HTTPDNS_IPV4_CIDRS],
+]
+
+PROTECTION_HOSTNAME_RE = re.compile(
+    r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$"
+)
+PROTECTION_IPV4_CIDR_RE = re.compile(
+    r"^(?:0|[1-9][0-9]{0,2})(?:\.(?:0|[1-9][0-9]{0,2})){3}/(?:[89]|[12][0-9]|3[0-2])$"
+)
+MAX_PROTECTION_ENTRIES = 2048
+MAX_PROTECTION_JSON_BYTES = 131072
+NON_PUBLIC_IPV4_PREFIXES = tuple(
+    IPv4Network(cidr)
+    for cidr in (
+        "0.0.0.0/8",
+        "10.0.0.0/8",
+        "100.64.0.0/10",
+        "127.0.0.0/8",
+        "169.254.0.0/16",
+        "172.16.0.0/12",
+        "192.0.0.0/24",
+        "192.0.2.0/24",
+        "192.168.0.0/16",
+        "198.18.0.0/15",
+        "198.51.100.0/24",
+        "203.0.113.0/24",
+        "224.0.0.0/4",
+        "240.0.0.0/4",
+    )
+)
+
+
+def _validate_protection_domain(domain: str) -> str:
+    if not isinstance(domain, str):
+        raise ValueError(f"invalid protection domain type: {domain!r}")
+    norm = domain.strip().lower()
+    if len(norm) == 0 or len(norm) > 253 or not PROTECTION_HOSTNAME_RE.fullmatch(norm):
+        raise ValueError(f"invalid protection domain: {domain!r}")
+    if any(target == norm or target.endswith("." + norm) for target in ADS_EXCLUDED_DOMAINS):
+        raise ValueError(f"protection domain conflicts with whitelist: {domain!r}")
+    return norm
+
+
+def _validate_protection_ipv4_cidr(cidr: str) -> str:
+    if not isinstance(cidr, str):
+        raise ValueError(f"invalid protection IPv4 CIDR type: {cidr!r}")
+    norm = cidr.strip()
+    if not PROTECTION_IPV4_CIDR_RE.fullmatch(norm):
+        raise ValueError(f"invalid canonical IPv4 CIDR syntax: {cidr!r}")
+    net = IPv4Network(norm, strict=True)
+    if net.prefixlen < 8 or any(net.overlaps(blocked) for blocked in NON_PUBLIC_IPV4_PREFIXES):
+        raise ValueError(f"protection IPv4 CIDR must be public routable (/8..32): {cidr!r}")
+    return str(net)
+
+
+def validate_protection_lists_doc(doc: dict) -> dict:
+    if not isinstance(doc, dict):
+        raise ValueError("protection lists document must be a JSON object")
+    extra_top = set(doc.keys()) - {"version", "httpdns", "pcdn"}
+    if extra_top:
+        raise ValueError(f"unknown protection lists keys: {sorted(extra_top)}")
+    ver = doc.get("version")
+    if type(ver) is not int or ver != 1:
+        raise ValueError("protection lists requires integer version=1")
+    if "httpdns" not in doc and "pcdn" not in doc:
+        raise ValueError("protection lists requires at least one of httpdns or pcdn")
+    out: dict = {"version": 1}
+    if "httpdns" in doc:
+        httpdns = doc["httpdns"]
+        if not isinstance(httpdns, dict):
+            raise ValueError("httpdns section must be a non-null object")
+        extra_h = set(httpdns.keys()) - {"domains", "ipv4_cidrs"}
+        if extra_h:
+            raise ValueError(f"unknown httpdns keys: {sorted(extra_h)}")
+        raw_domains = httpdns.get("domains", [])
+        raw_cidrs = httpdns.get("ipv4_cidrs", [])
+        if not isinstance(raw_domains, list) or not isinstance(raw_cidrs, list):
+            raise ValueError("httpdns.domains and httpdns.ipv4_cidrs must be arrays")
+        if len(raw_domains) > MAX_PROTECTION_ENTRIES or len(raw_cidrs) > MAX_PROTECTION_ENTRIES:
+            raise ValueError(f"httpdns lists exceed {MAX_PROTECTION_ENTRIES} entries")
+        domains = sorted({_validate_protection_domain(d) for d in raw_domains})
+        cidrs = sorted({_validate_protection_ipv4_cidr(c) for c in raw_cidrs})
+        if not domains and not cidrs:
+            raise ValueError("httpdns section must contain at least one domain or ipv4_cidr")
+        out["httpdns"] = {"domains": domains, "ipv4_cidrs": cidrs}
+    if "pcdn" in doc:
+        pcdn = doc["pcdn"]
+        if not isinstance(pcdn, dict):
+            raise ValueError("pcdn section must be a non-null object")
+        extra_p = set(pcdn.keys()) - {"domains"}
+        if extra_p:
+            raise ValueError(f"unknown pcdn keys: {sorted(extra_p)}")
+        raw_domains = pcdn.get("domains")
+        if not isinstance(raw_domains, list):
+            raise ValueError("pcdn.domains must be a non-null array")
+        if len(raw_domains) > MAX_PROTECTION_ENTRIES:
+            raise ValueError(f"pcdn.domains exceeds {MAX_PROTECTION_ENTRIES} entries")
+        domains = sorted({_validate_protection_domain(d) for d in raw_domains})
+        if not domains:
+            raise ValueError("pcdn.domains must be non-empty")
+        out["pcdn"] = {"domains": domains}
+    encoded = (json.dumps(out, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    if len(encoded) > MAX_PROTECTION_JSON_BYTES:
+        raise ValueError(f"protection lists JSON exceeds {MAX_PROTECTION_JSON_BYTES} bytes")
+    return out
+
+
+def build_protection_lists_doc() -> dict:
+    return validate_protection_lists_doc({
+        "version": 1,
+        "httpdns": {
+            "domains": list(HTTPDNS_DOMAINS),
+            "ipv4_cidrs": list(HTTPDNS_IPV4_CIDRS),
+        },
+        "pcdn": {
+            "domains": [r.value for r in PRIVACY_PCDN_RULES],
+        },
+    })
+
+
+def write_protection_lists_json(path: Path, doc: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+
+
+# OTT TV pure telemetry/reporting endpoints (zero playback impact)
+PRIVACY_TV_TELEMETRY_RULES = [
+    Rule("DOMAIN-SUFFIX", "sdk-e.play.aiseet.atianqi.com"),
+    Rule("DOMAIN-SUFFIX", "htrace.play.aiseet.atianqi.com"),
+    Rule("DOMAIN-SUFFIX", "dp3.play.aiseet.atianqi.com"),
+    Rule("DOMAIN-SUFFIX", "new-otheve.play.aiseet.atianqi.com"),
+    Rule("DOMAIN-SUFFIX", "new-othstr.play.aiseet.atianqi.com"),
+    Rule("DOMAIN-SUFFIX", "creport-start.play.aiseet.atianqi.com"),
 ]
 
 def write_classical(path: Path, rules: list[Rule], header: str) -> None:
@@ -268,6 +449,7 @@ def generate(root: Path, offline: bool = False, category: str = "all") -> dict[s
         "apple": {"appleflow_siri", "apple"},
         "ads": set(ADS_SOURCES),
         "privacy": set(PRIVACY_SOURCES) | set(ADS_SOURCES),
+        "protection": set(),
         "ai": {"ai", "openai", "appleflow_pcc", "appleflow_ai_ext"},
         "media": {"telegram", "proxy_media", "netflix", "youtube", "bahamut", "bilibili_hmt", "bilibili", "china_media", "netease_music"},
     }
@@ -298,11 +480,19 @@ def generate(root: Path, offline: bool = False, category: str = "all") -> dict[s
     if category in ("all", "privacy"):
         ads = filter_excluded_domains(dedupe(merge(sources, ADS_SOURCES) + ADS_SUPPLEMENTAL), ADS_EXCLUDED_DOMAINS)
         privacy = filter_excluded_domains(
-            dedupe(subtract(merge(sources, PRIVACY_SOURCES), ads) + PRIVACY_PCDN_RULES),
+            dedupe(subtract(merge(sources, PRIVACY_SOURCES), ads) + PRIVACY_PCDN_RULES + PRIVACY_TV_TELEMETRY_RULES),
             ADS_EXCLUDED_DOMAINS,
         )
         outputs["Privacy-Trackers.yaml"] = privacy
         write_domain_text(generated / "Privacy-Trackers.domains.txt", privacy)
+    if category in ("all", "protection"):
+        protection_doc = build_protection_lists_doc()
+        outputs["HTTPDNS-Reject.yaml"] = [
+            *[Rule("DOMAIN-SUFFIX", d) for d in protection_doc["httpdns"]["domains"]],
+            *[Rule("IP-CIDR", c, "no-resolve") for c in protection_doc["httpdns"]["ipv4_cidrs"]],
+        ]
+        outputs["PCDN-Reject.yaml"] = [Rule("DOMAIN-SUFFIX", d) for d in protection_doc["pcdn"]["domains"]]
+        write_protection_lists_json(generated / "Protection-Lists.json", protection_doc)
     if category in ("all", "ai"):
         supplemental_rules = [
             Rule("DOMAIN-SUFFIX", "clau.de"),

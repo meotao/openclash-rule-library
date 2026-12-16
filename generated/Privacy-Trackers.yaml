@@ -2546,6 +2546,7 @@ payload:
   - DOMAIN-SUFFIX,crawford-industries.actonservice.com
   - DOMAIN-SUFFIX,creationagency.actonservice.com
   - DOMAIN-SUFFIX,creatives.sunmedia.tv
+  - DOMAIN-SUFFIX,creport-start.play.aiseet.atianqi.com
   - DOMAIN-SUFFIX,crmonline.actonservice.com
   - DOMAIN-SUFFIX,crs.actonservice.com
   - DOMAIN-SUFFIX,cs.media.net
@@ -2590,6 +2591,7 @@ payload:
   - DOMAIN-SUFFIX,dolphin.deliver.ifeng.com
   - DOMAIN-SUFFIX,dotvox.actonservice.com
   - DOMAIN-SUFFIX,downtownit.actonservice.com
+  - DOMAIN-SUFFIX,dp3.play.aiseet.atianqi.com
   - DOMAIN-SUFFIX,dppublishinginc.actonservice.com
   - DOMAIN-SUFFIX,dptkdh.joinhoney.com
   - DOMAIN-SUFFIX,dqs.actonservice.com
@@ -2738,6 +2740,7 @@ payload:
   - DOMAIN-SUFFIX,horizononline.actonservice.com
   - DOMAIN-SUFFIX,hronboard.actonservice.com
   - DOMAIN-SUFFIX,hrs.actonservice.com
+  - DOMAIN-SUFFIX,htrace.play.aiseet.atianqi.com
   - DOMAIN-SUFFIX,hu.sharpmarketing.eu
   - DOMAIN-SUFFIX,hunterindustries.actonservice.com
   - DOMAIN-SUFFIX,huseby.actonservice.com
@@ -2866,6 +2869,7 @@ payload:
   - DOMAIN-SUFFIX,marketing.net.home24.at
   - DOMAIN-SUFFIX,marketing.net.home24.be
   - DOMAIN-SUFFIX,marketing.net.home24.de
+  - DOMAIN-SUFFIX,marketing.net.home24.nl
   - DOMAIN-SUFFIX,marketing.net.jumia.co.ke
   - DOMAIN-SUFFIX,marketing.net.jumia.ma
   - DOMAIN-SUFFIX,marketing.tr.netsalesmedia.pl
@@ -2939,6 +2943,8 @@ payload:
   - DOMAIN-SUFFIX,nedasco.actonservice.com
   - DOMAIN-SUFFIX,neosllc.actonservice.com
   - DOMAIN-SUFFIX,netinsight.actonservice.com
+  - DOMAIN-SUFFIX,new-otheve.play.aiseet.atianqi.com
+  - DOMAIN-SUFFIX,new-othstr.play.aiseet.atianqi.com
   - DOMAIN-SUFFIX,ngs.actonservice.com
   - DOMAIN-SUFFIX,nordics.sharpmarketing.eu
   - DOMAIN-SUFFIX,northplains.actonservice.com
@@ -3047,6 +3053,7 @@ payload:
   - DOMAIN-SUFFIX,pt.ispot.tv
   - DOMAIN-SUFFIX,ptw-i.actonservice.com
   - DOMAIN-SUFFIX,publicschoolworks.actonservice.com
+  - DOMAIN-SUFFIX,punch-p2p.play.aiseet.atianqi.com
   - DOMAIN-SUFFIX,puncher-ipv6.dcdn.baidu.com
   - DOMAIN-SUFFIX,puncher.dcdn.baidu.com
   - DOMAIN-SUFFIX,purpletalk.actonservice.com
@@ -3128,6 +3135,7 @@ payload:
   - DOMAIN-SUFFIX,scontent.fpbc1-2.fna.fbcdn.net.iberostar.com
   - DOMAIN-SUFFIX,scontent.xx.fbcdn.net.iberostar.com
   - DOMAIN-SUFFIX,scorebuddy.actonservice.com
+  - DOMAIN-SUFFIX,sdk-e.play.aiseet.atianqi.com
   - DOMAIN-SUFFIX,sdk.appsflyer.com
   - DOMAIN-SUFFIX,sealingdev.actonservice.com
   - DOMAIN-SUFFIX,seamarketny.actonservice.com
@@ -3144,6 +3152,8 @@ payload:
   - DOMAIN-SUFFIX,sffirecu.actonservice.com
   - DOMAIN-SUFFIX,sgali-mcs.byteoversea.com
   - DOMAIN-SUFFIX,shelbypublishing.actonservice.com
+  - DOMAIN-SUFFIX,signal.api.mgtv.com
+  - DOMAIN-SUFFIX,signal2.api.mgtv.com
   - DOMAIN-SUFFIX,simetra.tracking.ringieraxelspringer.tech
   - DOMAIN-SUFFIX,simscale.actonservice.com
   - DOMAIN-SUFFIX,singleplatform.actonservice.com
@@ -3270,6 +3280,7 @@ payload:
   - DOMAIN-SUFFIX,stormwind.actonservice.com
   - DOMAIN-SUFFIX,strategycompanion.actonservice.com
   - DOMAIN-SUFFIX,studentadvantage.actonservice.com
+  - DOMAIN-SUFFIX,stun.play.aiseet.atianqi.com
   - DOMAIN-SUFFIX,sugabyte.actonservice.com
   - DOMAIN-SUFFIX,superiorgroup.actonservice.com
   - DOMAIN-SUFFIX,swim2000.actonservice.com
