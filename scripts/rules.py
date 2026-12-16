@@ -44,7 +44,28 @@ ADS_SUPPLEMENTAL = [
     Rule("DOMAIN-SUFFIX", "vidoomy.com"),
     Rule("DOMAIN-SUFFIX", "rtbhouse.com"),
     Rule("DOMAIN-SUFFIX", "ctolabperfstats.com"),
+    # TV HTTPDNS / ad endpoints confirmed via 192.168.88.175 ADB capture
+    Rule("DOMAIN-SUFFIX", "httpdns.bz.mgtv.com"),
+    Rule("DOMAIN-SUFFIX", "hasten.qilindianji.com"),
 ]
+ADS_EXCLUDED_DOMAINS = {
+    # Domestic TV streaming business/static endpoints falsely blocked by merged adlists
+    "policy.video.ptqy.gitv.tv",
+    "static-s.iqiyi.com",
+}
+
+
+def filter_excluded_domains(rules: list[Rule], excluded: set[str]) -> list[Rule]:
+    result: list[Rule] = []
+    for rule in rules:
+        if rule.kind == "DOMAIN" and rule.value in excluded:
+            continue
+        if rule.kind == "DOMAIN-SUFFIX" and any(
+            target == rule.value or target.endswith("." + rule.value) for target in excluded
+        ):
+            continue
+        result.append(rule)
+    return result
 PRIVACY_PCDN_RULES = [
     Rule("DOMAIN-SUFFIX", "apd-pcdnwxstat.teg.tencent-cloud.net"),
     Rule("DOMAIN-SUFFIX", "apd-pcdnwxlogin.teg.tencent-cloud.net"),
@@ -269,14 +290,17 @@ def generate(root: Path, offline: bool = False, category: str = "all") -> dict[s
         outputs["Apple-Proxy.yaml"] = apple_proxy_rules()
         outputs["Apple-Direct.yaml"] = apple_direct_rules(sources["apple"], siri)
     if category in ("all", "ads"):
-        ads = dedupe(merge(sources, ADS_SOURCES) + ADS_SUPPLEMENTAL)
+        ads = filter_excluded_domains(dedupe(merge(sources, ADS_SOURCES) + ADS_SUPPLEMENTAL), ADS_EXCLUDED_DOMAINS)
         outputs["Ads-Reject.yaml"] = ads
         write_domain_text(generated / "Ads-Reject.domains.txt", ads)
         avenue = [rule for rule in sources["awavenue_ads"] if rule.kind in {"DOMAIN", "DOMAIN-SUFFIX"}]
         (generated / "awavenue-cn-bypass.txt").write_text("\n".join(rule.line() for rule in avenue) + "\n")
     if category in ("all", "privacy"):
-        ads = dedupe(merge(sources, ADS_SOURCES) + ADS_SUPPLEMENTAL)
-        privacy = dedupe(subtract(merge(sources, PRIVACY_SOURCES), ads) + PRIVACY_PCDN_RULES)
+        ads = filter_excluded_domains(dedupe(merge(sources, ADS_SOURCES) + ADS_SUPPLEMENTAL), ADS_EXCLUDED_DOMAINS)
+        privacy = filter_excluded_domains(
+            dedupe(subtract(merge(sources, PRIVACY_SOURCES), ads) + PRIVACY_PCDN_RULES),
+            ADS_EXCLUDED_DOMAINS,
+        )
         outputs["Privacy-Trackers.yaml"] = privacy
         write_domain_text(generated / "Privacy-Trackers.domains.txt", privacy)
     if category in ("all", "ai"):

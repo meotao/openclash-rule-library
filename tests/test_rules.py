@@ -89,6 +89,20 @@ DOMAIN-SUFFIX,guzzoni.apple.com
         ):
             self.assertIn(required, values)
 
+    def test_ads_tv_whitelist_and_httpdns_supplemental(self):
+        from scripts.rules import ADS_EXCLUDED_DOMAINS, ADS_SUPPLEMENTAL, Rule, filter_excluded_domains
+
+        supp = {rule.value for rule in ADS_SUPPLEMENTAL}
+        self.assertIn("httpdns.bz.mgtv.com", supp)
+        self.assertIn("hasten.qilindianji.com", supp)
+        sample = [
+            Rule("DOMAIN-SUFFIX", "policy.video.ptqy.gitv.tv"),
+            Rule("DOMAIN", "static-s.iqiyi.com"),
+            Rule("DOMAIN-SUFFIX", "da.mgtv.com"),
+        ]
+        kept = filter_excluded_domains(sample, ADS_EXCLUDED_DOMAINS)
+        self.assertEqual(kept, [Rule("DOMAIN-SUFFIX", "da.mgtv.com")])
+
 
 if __name__ == "__main__":
     unittest.main()
