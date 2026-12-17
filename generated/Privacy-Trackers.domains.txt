@@ -2978,6 +2978,7 @@
 +.pawsplus.actonservice.com
 +.paydashboard.actonservice.com
 +.paynewest.actonservice.com
++.pbjs-stream.bydata.com
 +.pccipieces.actonservice.com
 +.pcdn.biliapi.net
 +.pcdn.cloud.189.cn
@@ -3296,6 +3297,7 @@
 +.telamoncom.actonservice.com
 +.tele2.actonservice.com
 +.telemetry-eastus.trafficmanager.inmobi.com
++.telemetry.bydata.com
 +.telemetry.sdk.inmobi.com
 +.telsmith.actonservice.com
 +.telstraphonewords.actonservice.com

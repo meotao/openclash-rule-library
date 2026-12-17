@@ -3004,6 +3004,7 @@ payload:
   - DOMAIN-SUFFIX,pawsplus.actonservice.com
   - DOMAIN-SUFFIX,paydashboard.actonservice.com
   - DOMAIN-SUFFIX,paynewest.actonservice.com
+  - DOMAIN-SUFFIX,pbjs-stream.bydata.com
   - DOMAIN-SUFFIX,pccipieces.actonservice.com
   - DOMAIN-SUFFIX,pcdn.biliapi.net
   - DOMAIN-SUFFIX,pcdn.cloud.189.cn
@@ -3322,6 +3323,7 @@ payload:
   - DOMAIN-SUFFIX,telamoncom.actonservice.com
   - DOMAIN-SUFFIX,tele2.actonservice.com
   - DOMAIN-SUFFIX,telemetry-eastus.trafficmanager.inmobi.com
+  - DOMAIN-SUFFIX,telemetry.bydata.com
   - DOMAIN-SUFFIX,telemetry.sdk.inmobi.com
   - DOMAIN-SUFFIX,telsmith.actonservice.com
   - DOMAIN-SUFFIX,telstraphonewords.actonservice.com
