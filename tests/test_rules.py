@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from rules import PRIVACY_PCDN_RULES, Rule, apple_ai_rules, apple_direct_rules, apple_proxy_rules, dedupe, google_domain_rules, google_ip_rules, merged_ai_rules, parse_rules, subtract
+from rules import ADS_EXCLUDED_DOMAINS, PRIVACY_PCDN_RULES, Rule, apple_ai_rules, apple_direct_rules, apple_proxy_rules, dedupe, google_domain_rules, google_ip_rules, merged_ai_rules, parse_rules, subtract
 
 class RuleTests(unittest.TestCase):
     def test_parse_and_dedupe_preserve_semantics(self):
@@ -58,12 +58,20 @@ IP-CIDR,17.0.0.0/8,no-resolve
         siri = parse_rules("""DOMAIN,dejavu.apple.com
 DOMAIN-SUFFIX,siri.apple.com
 DOMAIN-SUFFIX,guzzoni.apple.com
+DOMAIN-SUFFIX,smoot.apple.com
 """)
         proxy = apple_proxy_rules()
         direct = apple_direct_rules(upstream, siri)
         self.assertIn(Rule("DOMAIN-KEYWORD", "-buy.itunes.apple.com"), proxy)
         self.assertIn(Rule("DOMAIN", "auth.itunes.apple.com"), proxy)
         self.assertIn(Rule("DOMAIN", "gsp64-ssl.ls.apple.com"), proxy)
+        self.assertIn(Rule("DOMAIN-SUFFIX", "ls.apple.com"), proxy)
+        self.assertIn(Rule("DOMAIN", "configuration.apple.com"), proxy)
+        self.assertIn(Rule("DOMAIN", "gateway.icloud.com"), proxy)
+        self.assertIn(Rule("DOMAIN", "news-edge.apple.com"), proxy)
+        self.assertIn(Rule("DOMAIN", "news-events.apple.com"), proxy)
+        self.assertIn(Rule("DOMAIN", "news-sports-events.apple.com"), proxy)
+        self.assertIn(Rule("DOMAIN-SUFFIX", "smoot.apple.com"), proxy)
         self.assertNotIn(Rule("DOMAIN-SUFFIX", "itunes.apple.com"), proxy)
         self.assertIn(Rule("DOMAIN-SUFFIX", "siri.apple.com"), direct)
         self.assertIn(Rule("DOMAIN", "dejavu.apple.com"), direct)
@@ -72,6 +80,10 @@ DOMAIN-SUFFIX,guzzoni.apple.com
         self.assertNotIn(Rule("DOMAIN-SUFFIX", "crashlytics.com"), direct)
         self.assertNotIn(Rule("DOMAIN-SUFFIX", "appstore.com"), direct)
         self.assertNotIn(Rule("DOMAIN-SUFFIX", "apple.news"), direct)
+        self.assertNotIn(Rule("DOMAIN-SUFFIX", "smoot.apple.com"), direct)
+        self.assertIn("news-events.apple.com", ADS_EXCLUDED_DOMAINS)
+        self.assertIn("news-sports-events.apple.com", ADS_EXCLUDED_DOMAINS)
+        self.assertNotIn("iadsdk.apple.com", ADS_EXCLUDED_DOMAINS)
 
     def test_privacy_pcdn_rules_are_curated_domain_suffixes(self):
         self.assertGreaterEqual(len(PRIVACY_PCDN_RULES), 27)

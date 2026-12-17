@@ -85,11 +85,22 @@ def validate_generated_outputs(repo_root: Path = root) -> None:
     for required in ("DOMAIN-SUFFIX,siri.apple.com", "DOMAIN-SUFFIX,guzzoni.apple.com", "DOMAIN-SUFFIX,cdn-apple.com"):
         if required not in apple_direct:
             raise SystemExit(f"missing required Apple-Direct entry {required}")
-    for forbidden in ("DOMAIN-SUFFIX,akadns.net", "DOMAIN-SUFFIX,crashlytics.com"):
+    for forbidden in ("DOMAIN-SUFFIX,akadns.net", "DOMAIN-SUFFIX,crashlytics.com", "DOMAIN-SUFFIX,smoot.apple.com"):
         if forbidden in apple_direct:
-            raise SystemExit(f"unexpected non-Apple entry {forbidden} in Apple-Direct.yaml")
+            raise SystemExit(f"unexpected entry {forbidden} in Apple-Direct.yaml")
     apple_proxy = (repo_root / "generated" / "Apple-Proxy.yaml").read_text()
-    for required in ("DOMAIN-KEYWORD,-buy.itunes.apple.com", "DOMAIN,auth.itunes.apple.com", "DOMAIN,gsp64-ssl.ls.apple.com"):
+    for required in (
+        "DOMAIN-KEYWORD,-buy.itunes.apple.com",
+        "DOMAIN,auth.itunes.apple.com",
+        "DOMAIN,gsp64-ssl.ls.apple.com",
+        "DOMAIN-SUFFIX,ls.apple.com",
+        "DOMAIN,configuration.apple.com",
+        "DOMAIN,gateway.icloud.com",
+        "DOMAIN,news-edge.apple.com",
+        "DOMAIN,news-events.apple.com",
+        "DOMAIN,news-sports-events.apple.com",
+        "DOMAIN-SUFFIX,smoot.apple.com",
+    ):
         if required not in apple_proxy:
             raise SystemExit(f"missing required Apple-Proxy entry {required}")
     if "DOMAIN-SUFFIX,itunes.apple.com" in apple_proxy:
@@ -98,9 +109,9 @@ def validate_generated_outputs(repo_root: Path = root) -> None:
     for value in ("guzzoni.apple.com", "+.siri.apple.com", "gspe1-ssl.ls.apple.com"):
         if value not in filter_text:
             raise SystemExit(f"missing Fake-IP exclusion: {value}")
-    for forbidden in ("mask.icloud.com", "mask-h2.icloud.com", "mask-api.icloud.com"):
+    for forbidden in ("mask.icloud.com", "mask-h2.icloud.com", "mask-api.icloud.com", "+.smoot.apple.com"):
         if forbidden in filter_text:
-            raise SystemExit(f"unexpected Private Relay Fake-IP exclusion: {forbidden}")
+            raise SystemExit(f"unexpected Fake-IP exclusion {forbidden} in fake-ip-filter.yaml")
 
     check_ruleset_outputs(
         "Ads-Reject",

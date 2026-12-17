@@ -11,7 +11,6 @@ fake-ip-filter:
   - +.push.apple.com
   - +.ropes.apple.com
   - +.siri.apple.com
-  - +.smoot.apple.com
   - api-siri-prod.apple.com
   - dejavu.apple.com
   - gspe1-ssl.ls.apple.com

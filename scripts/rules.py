@@ -60,6 +60,9 @@ ADS_EXCLUDED_DOMAINS = {
     # Domestic TV streaming business/static endpoints falsely blocked by merged adlists
     "policy.video.ptqy.gitv.tv",
     "static-s.iqiyi.com",
+    # Apple News event endpoints needed for home/Sports feed loading (iadsdk stays blocked)
+    "news-events.apple.com",
+    "news-sports-events.apple.com",
 }
 
 
@@ -390,6 +393,8 @@ APPLE_PROXY = [
     Rule("DOMAIN", "bag.itunes.apple.com"),
     Rule("DOMAIN", "buy.itunes.apple.com"),
     Rule("DOMAIN", "client-api.itunes.apple.com"),
+    Rule("DOMAIN", "configuration.apple.com"),
+    Rule("DOMAIN", "gateway.icloud.com"),
     Rule("DOMAIN", "gsa.apple.com"),
     Rule("DOMAIN", "gsas.apple.com"),
     Rule("DOMAIN", "gsp64-ssl.ls.apple.com"),
@@ -397,6 +402,13 @@ APPLE_PROXY = [
     Rule("DOMAIN", "init.itunes.apple.com"),
     Rule("DOMAIN", "mzstorekit-sb.itunes.apple.com"),
     Rule("DOMAIN", "mzstorekit.itunes.apple.com"),
+    Rule("DOMAIN", "news-app.apple.com"),
+    Rule("DOMAIN", "news-assets.apple.com"),
+    Rule("DOMAIN", "news-client-search.apple.com"),
+    Rule("DOMAIN", "news-client.apple.com"),
+    Rule("DOMAIN", "news-edge.apple.com"),
+    Rule("DOMAIN", "news-events.apple.com"),
+    Rule("DOMAIN", "news-sports-events.apple.com"),
     Rule("DOMAIN", "pd.itunes.apple.com"),
     Rule("DOMAIN", "play.itunes.apple.com"),
     Rule("DOMAIN", "se-edge.itunes.apple.com"),
@@ -409,6 +421,8 @@ APPLE_PROXY = [
     Rule("DOMAIN-SUFFIX", "apps.apple.com"),
     Rule("DOMAIN-SUFFIX", "appstore.com"),
     Rule("DOMAIN-SUFFIX", "lookup-api.apple.com"),
+    Rule("DOMAIN-SUFFIX", "ls.apple.com"),
+    Rule("DOMAIN-SUFFIX", "smoot.apple.com"),
     Rule("DOMAIN-SUFFIX", "tv.apple.com"),
 ]
 
@@ -463,7 +477,8 @@ def generate(root: Path, offline: bool = False, category: str = "all") -> dict[s
         pcc = apple_ai_rules(merge(sources, ["appleflow_pcc"]))
         outputs["AppleFlow-Siri-Direct.yaml"] = siri
         outputs["AppleFlow-AI-Proxy.yaml"] = apple_ai_rules(merge(sources, ["appleflow_pcc", "appleflow_ai_ext"]))
-        fake_ip_domains = [rule for rule in siri + pcc if rule.kind in {"DOMAIN", "DOMAIN-SUFFIX"}]
+        siri_direct = [rule for rule in siri if rule not in set(APPLE_PROXY)]
+        fake_ip_domains = [rule for rule in siri_direct + pcc if rule.kind in {"DOMAIN", "DOMAIN-SUFFIX"}]
         fake_ip_values = [rule.value if rule.kind == "DOMAIN" else "+." + rule.value for rule in dedupe(fake_ip_domains)]
         fake_ip_values.append("+.push.apple.com")
         (generated / "fake-ip-filter.yaml").write_text("# Generated AppleFlow Fake-IP exclusions\nfake-ip-filter:\n" + "".join(f"  - {value}\n" for value in sorted(set(fake_ip_values))))
