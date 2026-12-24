@@ -11,8 +11,12 @@ fake-ip-filter:
   - +.push.apple.com
   - +.ropes.apple.com
   - +.siri.apple.com
+  - +.smp-device-content.apple.com
   - api-siri-prod.apple.com
+  - apple-carry-relay.cloudflare.com
+  - apple-relay.mask.apple-dns.net
   - dejavu.apple.com
   - gspe1-ssl.ls.apple.com
+  - mask-api.fe2.apple-dns.net
   - sequoia.apple.com
   - ss-cleanup-proxy-prod.us-east-1m.app.apple.com
