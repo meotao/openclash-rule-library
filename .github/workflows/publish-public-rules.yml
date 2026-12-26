@@ -50,6 +50,7 @@ jobs:
           cp generated/Google-Domains.yaml public-rules/package/config/
           cp generated/Google-IPs.yaml public-rules/package/config/
           cp generated/Microsoft-AI.yaml public-rules/package/config/
+          cp generated/Microsoft-Direct.yaml public-rules/package/config/
           cp generated/Foreign-Media.yaml public-rules/package/config/
           cp generated/Domestic-Media.yaml public-rules/package/config/
           cd public-rules

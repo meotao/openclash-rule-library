@@ -102,5 +102,13 @@
   "netease_music": {
     "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/NetEaseMusic.list",
     "category": "domestic_media"
+  },
+  "microsoft": {
+    "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Microsoft.list",
+    "category": "microsoft"
+  },
+  "onedrive": {
+    "url": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/OneDrive.list",
+    "category": "microsoft"
   }
 }

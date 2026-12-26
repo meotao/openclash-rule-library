@@ -7,7 +7,7 @@ from pathlib import Path
 
 KEEP_PROVIDERS = {
     "LocalAreaNetwork", "UnBan", "SteamCN",
-    "Bing", "OneDrive", "Microsoft", "Epic", "Origin", "Sony",
+    "Bing", "Epic", "Origin", "Sony",
     "Steam", "Nintendo", "ProxyGFWlist", "ChinaDomain", "ChinaCompanyIp", "Download",
 }
 GENERATED_PROVIDERS = {
@@ -17,6 +17,7 @@ GENERATED_PROVIDERS = {
     "GoogleDomains": ("Google-Domains.yaml", "yaml"),
     "GoogleIPs": ("Google-IPs.yaml", "yaml"),
     "MicrosoftAI": ("Microsoft-AI.yaml", "yaml"),
+    "MicrosoftDirect": ("Microsoft-Direct.yaml", "yaml"),
     "AIAll": ("AI-Merged.yaml", "yaml"),
     "AppleProxy": ("Apple-Proxy.yaml", "yaml"),
     "AppleDirect": ("Apple-Direct.yaml", "yaml"),
@@ -35,12 +36,20 @@ def group_block(existing: str = "") -> str:
     server_groups = ["🖥️ Hhost服务器", "🖥️ DMIT服务器"]
     if all(f"\n- name: {name}\n" in existing for name in server_groups):
         entries = re.split(r"(?m)(?=^- name: )", existing)
-        obsolete = {"🍎 AppleFlow AI", "🍎 AppleFlow Siri", "🍎 苹果服务", "🍎 苹果分流", "🍎 苹果直连", "📢 谷歌FCM", "🌐 Google"}
+        obsolete = {
+            "🍎 AppleFlow AI", "🍎 AppleFlow Siri", "🍎 苹果服务", "🍎 苹果分流", "🍎 苹果直连",
+            "📢 谷歌FCM", "🌐 Google",
+            "Ⓜ️ 微软服务", "Ⓜ️ 微软云盘", "Ⓜ️ 微软直连",
+        }
         kept = [entry for entry in entries if entry.split("\n", 1)[0].removeprefix("- name: ") not in obsolete]
         groups = "".join(kept).replace("https://www.gstatic.com/generate_204", "https://cp.cloudflare.com/generate_204")
-        for name in obsolete - {"🌐 Google", "🍎 苹果分流", "🍎 苹果直连"}:
+        for name in obsolete - {"🌐 Google", "🍎 苹果分流", "🍎 苹果直连", "Ⓜ️ 微软直连"}:
             groups = groups.replace(f"  - {name}\n", "")
         google = "- name: 🌐 Google\n  type: select\n  proxies:\n" + "".join(f"  - {name}\n" for name in server_groups)
+        ms_direct = (
+            "- name: Ⓜ️ 微软直连\n  type: select\n  proxies:\n"
+            "  - DIRECT\n  - ♻️ 自动选择\n  - 🖥️ DMIT服务器\n  - 🖥️ Hhost服务器\n  - 🚀 手动切换\n"
+        )
         apple_proxy = (
             "- name: 🍎 苹果分流\n  type: select\n  proxies:\n"
             "  - ♻️ 自动选择\n  - 🖥️ DMIT服务器\n  - 🖥️ Hhost服务器\n  - 🚀 手动切换\n  - DIRECT\n"
@@ -54,11 +63,11 @@ def group_block(existing: str = "") -> str:
         else:
             groups = groups.rstrip("\n") + "\n" + google
         if "\n- name: GLOBAL\n" in groups:
-            groups = groups.replace("- name: GLOBAL\n", apple_proxy + apple_direct + "- name: GLOBAL\n", 1)
+            groups = groups.replace("- name: GLOBAL\n", ms_direct + apple_proxy + apple_direct + "- name: GLOBAL\n", 1)
         else:
-            groups = groups.rstrip("\n") + "\n" + apple_proxy + apple_direct
+            groups = groups.rstrip("\n") + "\n" + ms_direct + apple_proxy + apple_direct
         if "\n- name: GLOBAL\n  type: select\n  proxies:\n" in groups:
-            for name in ("🍎 苹果直连", "🍎 苹果分流", "🌐 Google"):
+            for name in ("Ⓜ️ 微软直连", "🍎 苹果直连", "🍎 苹果分流", "🌐 Google"):
                 if f"  - {name}\n" not in groups:
                     groups = groups.replace("- name: GLOBAL\n  type: select\n  proxies:\n", f"- name: GLOBAL\n  type: select\n  proxies:\n  - {name}\n", 1)
         return groups
@@ -90,8 +99,7 @@ def group_block(existing: str = "") -> str:
         ("🐟 漏网之鱼", ["♻️ 自动选择", "🚀 手动切换", "DIRECT"]),
         ("🎯 全球直连", ["DIRECT", "♻️ 自动选择", "🚀 手动切换"]),
         ("Ⓜ️ 微软Bing", ["♻️ 自动选择", "🚀 手动切换", "DIRECT"]),
-        ("Ⓜ️ 微软服务", ["DIRECT", "♻️ 自动选择", "🚀 手动切换"]),
-        ("Ⓜ️ 微软云盘", ["DIRECT", "♻️ 自动选择", "🚀 手动切换"]),
+        ("Ⓜ️ 微软直连", ["DIRECT", "♻️ 自动选择", "🚀 手动切换"]),
         ("🎮 游戏平台", ["DIRECT", "♻️ 自动选择", "🚀 手动切换"]),
     ]
     pieces = ["proxy-groups:", auto, manual]
@@ -101,8 +109,8 @@ def group_block(existing: str = "") -> str:
     global_proxies = [
         "♻️ 自动选择", "🚀 手动切换", "🌐 Google", "💬 Ai平台", "🍎 苹果分流", "🍎 苹果直连",
         "🌍 国外媒体", "🌏 国内媒体", "🛑 广告拦截", "🛡️ 隐私保护",
-        "🎯 全球直连", "🐟 漏网之鱼", "Ⓜ️ 微软Bing", "Ⓜ️ 微软服务",
-        "Ⓜ️ 微软云盘", "🎮 游戏平台", "DIRECT",
+        "🎯 全球直连", "🐟 漏网之鱼", "Ⓜ️ 微软Bing", "Ⓜ️ 微软直连",
+        "🎮 游戏平台", "DIRECT",
     ]
     pieces.extend(["- name: GLOBAL", "  type: select", "  proxies:"])
     pieces.extend(f"  - {proxy}" for proxy in global_proxies)
@@ -122,8 +130,7 @@ def rule_block() -> str:
         "RULE-SET,AIAll,💬 Ai平台",
         "RULE-SET,SteamCN,🎯 全球直连",
         "RULE-SET,Bing,Ⓜ️ 微软Bing",
-        "RULE-SET,OneDrive,Ⓜ️ 微软云盘",
-        "RULE-SET,Microsoft,Ⓜ️ 微软服务",
+        "RULE-SET,MicrosoftDirect,Ⓜ️ 微软直连",
         "RULE-SET,AppleProxy,🍎 苹果分流",
         "RULE-SET,AppleDirect,🍎 苹果直连",
         "RULE-SET,ForeignMedia,🌍 国外媒体",

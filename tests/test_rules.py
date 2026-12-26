@@ -4,7 +4,24 @@ import json
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from rules import ADS_EXCLUDED_DOMAINS, PRIVACY_PCDN_RULES, Rule, apple_ai_rules, apple_direct_rules, apple_proxy_rules, dedupe, google_domain_rules, google_ip_rules, merged_ai_rules, parse_rules, subtract
+from rules import (
+    ADS_EXCLUDED_DOMAINS,
+    FOREIGN_MEDIA_SUPPLEMENTAL,
+    MICROSOFT_BING_POLLUTED,
+    PRIVACY_PCDN_RULES,
+    Rule,
+    apple_ai_rules,
+    apple_direct_rules,
+    apple_proxy_rules,
+    dedupe,
+    google_domain_rules,
+    google_ip_rules,
+    merged_ai_rules,
+    microsoft_bing_rules,
+    microsoft_direct_rules,
+    parse_rules,
+    subtract,
+)
 
 class RuleTests(unittest.TestCase):
     def test_parse_and_dedupe_preserve_semantics(self):
@@ -243,6 +260,45 @@ DOMAIN-SUFFIX,smoot.apple.com
         for bad in bad_docs:
             with self.assertRaises(ValueError, msg=f"must reject {bad!r}"):
                 validate_protection_lists_doc(bad)
+
+    def test_microsoft_split_and_foreign_media_supplemental(self):
+        ms = parse_rules("""DOMAIN-KEYWORD,microsoft
+DOMAIN-SUFFIX,aka.ms
+DOMAIN-SUFFIX,bing.com
+DOMAIN-SUFFIX,outlook.com
+DOMAIN-SUFFIX,windowsupdate.com
+""")
+        od = parse_rules("""DOMAIN-KEYWORD,onedrive
+DOMAIN-SUFFIX,onedrive.com
+DOMAIN-SUFFIX,onedrive.live.com
+DOMAIN-SUFFIX,sharepoint.com
+""")
+        bing = microsoft_bing_rules()
+        direct = microsoft_direct_rules(ms, od)
+        for polluted in MICROSOFT_BING_POLLUTED:
+            self.assertIn(polluted, bing)
+            self.assertNotIn(polluted, direct)
+        self.assertIn(Rule("DOMAIN-SUFFIX", "login.microsoftonline.com"), bing)
+        self.assertIn(Rule("DOMAIN-SUFFIX", "aka.ms"), bing)
+        self.assertIn(Rule("DOMAIN-SUFFIX", "onedrive.live.com"), bing)
+        self.assertNotIn(Rule("DOMAIN-SUFFIX", "bing.com"), direct)
+        self.assertIn(Rule("DOMAIN-SUFFIX", "onedrive.com"), direct)
+        self.assertIn(Rule("DOMAIN-SUFFIX", "outlook.com"), direct)
+        self.assertIn(Rule("DOMAIN-SUFFIX", "windowsupdate.com"), direct)
+        self.assertIn(Rule("DOMAIN-KEYWORD", "microsoft"), direct)
+
+        fm_values = {rule.value for rule in FOREIGN_MEDIA_SUPPLEMENTAL}
+        for required in (
+            "steamcommunity.com",
+            "store.steampowered.com",
+            "api.steampowered.com",
+            "shared.fastly.steamstatic.com",
+            "epicgames.dev",
+            "nintendo.com.au",
+            "ttmeiju.com",
+            "sinaapp.com",
+        ):
+            self.assertIn(required, fm_values)
 
 
 if __name__ == "__main__":

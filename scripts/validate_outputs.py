@@ -7,7 +7,9 @@ sys.path.insert(0, str(root / "scripts"))
 from rules import (
     ADS_EXCLUDED_DOMAINS,
     ADS_SUPPLEMENTAL,
+    FOREIGN_MEDIA_SUPPLEMENTAL,
     HTTPDNS_RULES,
+    MICROSOFT_BING_POLLUTED,
     PRIVACY_PCDN_RULES,
     PRIVACY_TV_TELEMETRY_RULES,
     build_protection_lists_doc,
@@ -66,6 +68,7 @@ def validate_generated_outputs(repo_root: Path = root) -> None:
         "Google-Domains.yaml": 1,
         "Google-IPs.yaml": 1,
         "Microsoft-AI.yaml": 1,
+        "Microsoft-Direct.yaml": 1,
         "Foreign-Media.yaml": 1,
         "Domestic-Media.yaml": 1,
     }
@@ -141,6 +144,24 @@ def validate_generated_outputs(repo_root: Path = root) -> None:
     pcdn_yaml_rules = set(parse_rules((repo_root / "generated" / "PCDN-Reject.yaml").read_text()))
     if pcdn_yaml_rules != set(PRIVACY_PCDN_RULES):
         raise SystemExit("generated PCDN-Reject.yaml does not match canonical PRIVACY_PCDN_RULES")
+
+    ms_ai_rules = set(parse_rules((repo_root / "generated" / "Microsoft-AI.yaml").read_text()))
+    for required in MICROSOFT_BING_POLLUTED:
+        if required not in ms_ai_rules:
+            raise SystemExit(f"missing polluted Microsoft/OneDrive entry in Microsoft-AI.yaml: {required.line()}")
+
+    ms_direct_rules = set(parse_rules((repo_root / "generated" / "Microsoft-Direct.yaml").read_text()))
+    for forbidden in MICROSOFT_BING_POLLUTED:
+        if forbidden in ms_direct_rules:
+            raise SystemExit(f"polluted Microsoft/OneDrive entry must not appear in Microsoft-Direct.yaml: {forbidden.line()}")
+    for required_line in ("DOMAIN-SUFFIX,onedrive.com", "DOMAIN-SUFFIX,outlook.com", "DOMAIN-SUFFIX,windowsupdate.com"):
+        if parse_rules(required_line)[0] not in ms_direct_rules:
+            raise SystemExit(f"missing required Microsoft-Direct.yaml entry: {required_line}")
+
+    foreign_media_rules = set(parse_rules((repo_root / "generated" / "Foreign-Media.yaml").read_text()))
+    for required in FOREIGN_MEDIA_SUPPLEMENTAL:
+        if required not in foreign_media_rules:
+            raise SystemExit(f"missing polluted/blocked domain in Foreign-Media.yaml: {required.line()}")
 
 
 if __name__ == "__main__":

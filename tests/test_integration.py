@@ -16,6 +16,10 @@ class IntegrationTests(unittest.TestCase):
         self.assertNotIn('📢 谷歌FCM', text)
         self.assertIn('- name: 🌍 国外媒体', text)
         self.assertIn('- name: 🌏 国内媒体', text)
+        self.assertIn('- name: Ⓜ️ 微软Bing', text)
+        self.assertIn('- name: Ⓜ️ 微软直连', text)
+        self.assertNotIn('Ⓜ️ 微软服务', text)
+        self.assertNotIn('Ⓜ️ 微软云盘', text)
 
     def test_rule_order(self):
         rules = rule_block().splitlines()
@@ -26,7 +30,13 @@ class IntegrationTests(unittest.TestCase):
         self.assertLess(index['- RULE-SET,PrivacyTrackers,🛡️ 隐私保护'], index['- RULE-SET,GoogleDomains,🌐 Google'])
         self.assertLess(index['- RULE-SET,GoogleDomains,🌐 Google'], index['- RULE-SET,AIAll,💬 Ai平台'])
         self.assertLess(index['- RULE-SET,MicrosoftAI,Ⓜ️ 微软Bing'], index['- RULE-SET,AIAll,💬 Ai平台'])
-        self.assertLess(index['- RULE-SET,AIAll,💬 Ai平台'], index['- RULE-SET,Microsoft,Ⓜ️ 微软服务'])
+        self.assertLess(index['- RULE-SET,AIAll,💬 Ai平台'], index['- RULE-SET,MicrosoftDirect,Ⓜ️ 微软直连'])
+        self.assertLess(index['- RULE-SET,Bing,Ⓜ️ 微软Bing'], index['- RULE-SET,MicrosoftDirect,Ⓜ️ 微软直连'])
+        self.assertNotIn('- RULE-SET,OneDrive,Ⓜ️ 微软云盘', index)
+        self.assertNotIn('- RULE-SET,Microsoft,Ⓜ️ 微软服务', index)
+        self.assertLess(index['- RULE-SET,ForeignMedia,🌍 国外媒体'], index['- RULE-SET,Steam,🎮 游戏平台'])
+        self.assertLess(index['- RULE-SET,ForeignMedia,🌍 国外媒体'], index['- RULE-SET,ChinaDomain,🎯 全球直连'])
+        self.assertLess(index['- RULE-SET,SteamCN,🎯 全球直连'], index['- RULE-SET,ForeignMedia,🌍 国外媒体'])
         self.assertLess(index['- RULE-SET,AIAll,💬 Ai平台'], index['- RULE-SET,AppleProxy,🍎 苹果分流'])
         self.assertLess(index['- RULE-SET,AppleProxy,🍎 苹果分流'], index['- RULE-SET,AppleDirect,🍎 苹果直连'])
         self.assertNotIn('- RULE-SET,AppleFlowSiri,🍎 AppleFlow Siri', index)
@@ -46,6 +56,7 @@ class IntegrationTests(unittest.TestCase):
 
     def test_merged_group_uses_versioned_provider(self):
         self.assertEqual(GENERATED_PROVIDERS['AIAll'], ('AI-Merged.yaml', 'yaml'))
+        self.assertEqual(GENERATED_PROVIDERS['MicrosoftDirect'], ('Microsoft-Direct.yaml', 'yaml'))
         self.assertEqual(GENERATED_PROVIDERS['AppleProxy'], ('Apple-Proxy.yaml', 'yaml'))
         self.assertEqual(GENERATED_PROVIDERS['AppleDirect'], ('Apple-Direct.yaml', 'yaml'))
         self.assertNotIn('AppleFlowAI', GENERATED_PROVIDERS)
@@ -64,6 +75,10 @@ class IntegrationTests(unittest.TestCase):
   type: select
 - name: 🍎 苹果服务
   type: select
+- name: Ⓜ️ 微软服务
+  type: select
+- name: Ⓜ️ 微软云盘
+  type: select
 - name: 💬 Ai平台
   type: select
 - name: GLOBAL
@@ -72,6 +87,8 @@ class IntegrationTests(unittest.TestCase):
   - 🍎 AppleFlow AI
   - 🍎 AppleFlow Siri
   - 🍎 苹果服务
+  - Ⓜ️ 微软服务
+  - Ⓜ️ 微软云盘
   - 💬 Ai平台
 '''
         result = group_block(baseline)
@@ -81,6 +98,9 @@ class IntegrationTests(unittest.TestCase):
         self.assertNotIn('🍎 AppleFlow AI', result)
         self.assertNotIn('🍎 AppleFlow Siri', result)
         self.assertNotIn('🍎 苹果服务', result)
+        self.assertNotIn('Ⓜ️ 微软服务', result)
+        self.assertNotIn('Ⓜ️ 微软云盘', result)
+        self.assertIn('- name: Ⓜ️ 微软直连\n', result)
         self.assertIn('- name: 🍎 苹果分流\n', result)
         self.assertIn('- name: 🍎 苹果直连\n', result)
         self.assertEqual(group_block(result), result)

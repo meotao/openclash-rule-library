@@ -7,13 +7,14 @@
 - AppleFlow Siri：独立输出和独立工作流，策略为 `DIRECT/REJECT`。
 - Google：Google 域名和双栈服务 IP 统一进入 `🌐 Google`。域名单独使用随组出站的 DoH，纯 IP 规则扣除官方 Google Cloud 前缀。
 - WebRTC 防护：独立 classical Provider，拦截常见 STUN/TURN 端口和 `stun` 域名，动作固定为 `REJECT`，位于内网必要规则之后、业务规则之前。
-- AI：普通 AI、OpenAI 和 AppleFlow AI 合并到 `💬 Ai平台`。Google 域名移至 Google 组，微软 AI 域名移至 `Ⓜ️ 微软Bing`。
-- 国外媒体：Telegram、国外媒体、Netflix、YouTube、Bahamut 合并。
+- AI：普通 AI、OpenAI 和 AppleFlow AI 合并到 `💬 Ai平台`。Google 域名移至 Google 组，微软 AI 与受污染的微软/OneDrive 域名（`login.microsoftonline.com`、`aka.ms`、`onedrive.live.com`）移至 `Ⓜ️ 微软Bing`。
+- 微软直连：其余微软服务与 OneDrive 合并输出 `Microsoft-Direct.yaml`，统一进入 `Ⓜ️ 微软直连`。
+- 国外媒体：Telegram、国外媒体、Netflix、YouTube、Bahamut 合并，并补充从直连组迁出的受污染/阻断域名（Steam 社区/商店/API/静态资源、`epicgames.dev`、`nintendo.com.au`、`ttmeiju.com`、`sinaapp.com`）。
 - 国内媒体：Bilibili、ChinaMedia、NetEaseMusic 合并。
 - 广告：AWAvenue + EasyList，输出 `Ads-Reject`。
 - 隐私：EasyPrivacy + MIUIPrivacy + PCDN 偷跑域名合并输出 `Privacy-Trackers`。
 - 系统防护（HTTPDNS / PCDN）：独立维护分类 `protection`，输出 `HTTPDNS-Reject.yaml`、`PCDN-Reject.yaml` 与供 OpenSurge 外部加载/热更新的 `Protection-Lists.json`。
-- 通用 Microsoft 和 GFW 规则保留现有来源。Microsoft AI 的专项规则优先于两者和通用 AI。
+- 微软 AI 与受污染域名（`Microsoft-AI.yaml`）优先于通用 AI 与 `Microsoft-Direct.yaml`。
 
 ## 本地构建
 
@@ -31,6 +32,7 @@ python3 scripts/build_rules.py --category ads
 python3 scripts/build_rules.py --category privacy
 python3 scripts/build_rules.py --category protection
 python3 scripts/build_rules.py --category ai
+python3 scripts/build_rules.py --category microsoft
 python3 scripts/build_rules.py --category media
 ```
 
